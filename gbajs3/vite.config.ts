@@ -81,7 +81,8 @@ export default defineConfig(({ mode }) => {
           ]
         : [],
       VitePWA({
-        registerType: 'autoUpdate',
+        registerType: 'prompt',
+        injectRegister: null,
         includeAssets: ['./img/favicon.ico'],
         manifest: {
           name: 'Gbajs3',

@@ -25,7 +25,6 @@ const theme = createTheme(GbaDarkTheme);
 export const App = () => (
   <ThemeProvider theme={theme}>
     <AppErrorBoundary>
-      <ToasterWithDefaults />
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <CloudSyncProvider>
@@ -33,6 +32,7 @@ export const App = () => (
               <InitialBoundsProvider>
                 <LayoutProvider>
                   <ModalProvider>
+                    <ToasterWithDefaults />
                     <main>
                       <PwaPrompt />
                       <NavigationMenu />
