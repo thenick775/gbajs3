@@ -21,6 +21,15 @@ if [[ $REPLY == "y" || $REPLY == "Y" ]]; then
     exit 1
   fi
 
+  if [ -f "$CERT_LOC" ] && [ -f "$KEY_LOC" ] && command -v mkcert >/dev/null 2>&1; then
+    echo "Removing the mkcert local CA can affect other local projects."
+    read -r -p "Remove the mkcert local CA from this machine's trust store? (y/n) " REPLY
+
+    if [[ $REPLY == "y" || $REPLY == "Y" ]]; then
+      mkcert -uninstall && echo "Removed mkcert local CA from trust store"
+    fi
+  fi
+
   for dir in "$ROM_PATH" "$SAVE_PATH" "$CERT_DIR" "$PG_DATA_LOCATION"; do
     if [ -d "$dir" ]; then
       rm -r "$dir" &&

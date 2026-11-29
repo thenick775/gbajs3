@@ -57,18 +57,22 @@ else
   echo "Operation cancelled."
 fi
 
-# generate certificates if possible
-if command -v openssl >/dev/null 2>&1; then
-  echo "OpenSSL is already installed."
+# generate trusted local certificates if possible
+if command -v mkcert >/dev/null 2>&1; then
+  echo "mkcert is already installed."
 
-  read -r -p "Do you want to generate certificates at $CERT_DIR? (y/n) " REPLY
+  read -r -p "Do you want to generate trusted local certificates at $CERT_DIR? (y/n) " REPLY
 
   if [[ $REPLY == "y" || $REPLY == "Y" ]]; then
-    openssl req -x509 -sha256 -nodes -days 365 -newkey rsa:2048 -keyout "$KEY_LOC" -out "$CERT_LOC" &&
-      echo "Certificates created successfully"
+    mkcert -install &&
+      mkcert \
+        -cert-file "$CERT_LOC" \
+        -key-file "$KEY_LOC" \
+        localhost 127.0.0.1 ::1 &&
+      echo "Trusted local certificates created successfully"
   else
     echo "Operation cancelled."
   fi
 else
-  echo "OpenSSL is not installed, skipping certificate generation."
+  echo "mkcert is not installed, skipping certificate generation."
 fi

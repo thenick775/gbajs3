@@ -109,7 +109,7 @@ All control positions can be modified if the default layouts do not suit your de
 - The bootstrap script will do the following:
   - copy env files from the examples in all directories
   - create default local directories
-  - generate a local test ssl certificate pair with prompting from OpenSSL (if installed)
+  - generate trusted local HTTPS certificates with [mkcert](https://github.com/FiloSottile/mkcert) (if installed)
 
 - This script will also generate a top level `.env` file of the following format, merging all service specific env files and additional docker config:
 
