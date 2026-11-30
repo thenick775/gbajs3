@@ -43,6 +43,10 @@ import {
   useDragContext,
   useLayoutContext
 } from '../../hooks/context.tsx';
+import {
+  notifyLocalLinkStatusChanged,
+  useLocalLinkStatus
+} from '../../hooks/emulator/use-local-link-status.tsx';
 import { useLocalRomCount } from '../../hooks/emulator/use-local-rom-count.tsx';
 import { useQuickReload } from '../../hooks/emulator/use-quick-reload.tsx';
 import { useStopLocalLinkSession } from '../../hooks/emulator/use-stop-local-link-session.tsx';
@@ -185,9 +189,11 @@ export const NavigationMenu = () => {
   const menuHeaderId = useId();
   const screenshotToastId = useId();
   const fullScreenToastId = useId();
+  const switchPlayerToastId = useId();
   const { quickReload, isQuickReloadAvailable } = useQuickReload();
   const stopLocalLinkSession = useStopLocalLinkSession();
   const localRomCount = useLocalRomCount();
+  const localLinkStatus = useLocalLinkStatus();
 
   const isExpanded =
     isExpandedByUser ?? (isLargerThanPhone && !isMobileLandscape);
@@ -196,7 +202,6 @@ export const NavigationMenu = () => {
   const hasApiLocation = !!import.meta.env.VITE_GBA_SERVER_LOCATION;
   const hasGoogleClientId = !!import.meta.env.VITE_GOOGLE_CLIENT_ID;
   const hasNoLocalRoms = isEmulatorReady && !localRomCount;
-  const localLinkStatus = emulator?.getLocalLinkStatus();
   const isLocalLinkRunning = !!localLinkStatus?.running;
 
   useShowLoadPublicRoms();
@@ -369,7 +374,10 @@ export const NavigationMenu = () => {
                   emulator.getLocalLinkStatus().activePlayer;
                 const nextPlayer = currentPlayer === 1 ? 2 : 1;
                 emulator.setLocalLinkActivePlayer(nextPlayer);
-                toast.success(`Switched to player ${nextPlayer}`);
+                notifyLocalLinkStatusChanged(emulator);
+                toast.success(`Switched to player ${nextPlayer}`, {
+                  id: switchPlayerToastId
+                });
               }}
             />
             <NavLeaf
@@ -380,7 +388,9 @@ export const NavigationMenu = () => {
                 if (!emulator) return;
 
                 stopLocalLinkSession();
-                toast.success('Local link stopped');
+                toast.success('Local link stopped', {
+                  id: switchPlayerToastId
+                });
               }}
             />
           </NavComponent>

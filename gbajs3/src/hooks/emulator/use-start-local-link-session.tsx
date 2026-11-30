@@ -2,6 +2,7 @@ import { useLocalStorage } from '@uidotdev/usehooks';
 import { useCallback } from 'react';
 
 import { useAddCallbacks } from './use-add-callbacks.tsx';
+import { notifyLocalLinkStatusChanged } from './use-local-link-status.tsx';
 import {
   emulatorFFMultiplierLocalStorageKey,
   emulatorKeyBindingsLocalStorageKey,
@@ -98,6 +99,8 @@ export const useStartLocalLinkSession = () => {
       setIsRunning(!!isSuccessfulRun);
 
       if (isSuccessfulRun) {
+        if (emulator) notifyLocalLinkStatusChanged(emulator);
+
         if (currentKeyBindings) emulator?.remapKeyBindings(currentKeyBindings);
 
         addCallbacks({

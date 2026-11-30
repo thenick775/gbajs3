@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { act } from 'react';
 import * as toast from 'react-hot-toast';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,6 +10,7 @@ import { renderWithContext } from '../../../test/render-with-context.tsx';
 import { GbaDarkTheme } from '../../context/theme/theme.tsx';
 import * as contextHooks from '../../hooks/context.tsx';
 import * as addCallbackHooks from '../../hooks/emulator/use-add-callbacks.tsx';
+import { notifyLocalLinkStatusChanged } from '../../hooks/emulator/use-local-link-status.tsx';
 import * as quickReloadHooks from '../../hooks/emulator/use-quick-reload.tsx';
 
 import type { GBAEmulator } from '../../emulator/mgba/mgba-emulator.tsx';
@@ -481,20 +483,29 @@ describe('<VirtualControls />', () => {
     ])(
       'switches the active local-link player from %s -> %s',
       async (activePlayer, displayedPlayer, nextPlayer) => {
-        const setLocalLinkActivePlayerSpy: (player: LinkPlayer) => void =
-          vi.fn();
+        const localLink = { activePlayer };
+        const setLocalLinkActivePlayerSpy: (player: LinkPlayer) => void = vi.fn(
+          (player) => {
+            localLink.activePlayer = player;
+          }
+        );
         const { useEmulatorContext: original } = await vi.importActual<
           typeof contextHooks
         >('../../hooks/context.tsx');
 
+        const emulator = {
+          getCurrentAutoSaveStatePath: () => null,
+          getCurrentGameName: () => 'some_rom.gba',
+          getLocalLinkStatus: () => ({
+            activePlayer: localLink.activePlayer,
+            running: true
+          }),
+          setLocalLinkActivePlayer: setLocalLinkActivePlayerSpy
+        } as GBAEmulator;
+
         vi.spyOn(contextHooks, 'useEmulatorContext').mockImplementation(() => ({
           ...original(),
-          emulator: {
-            getCurrentAutoSaveStatePath: () => null,
-            getCurrentGameName: () => 'some_rom.gba',
-            getLocalLinkStatus: () => ({ activePlayer, running: true }),
-            setLocalLinkActivePlayer: setLocalLinkActivePlayerSpy
-          } as GBAEmulator
+          emulator
         }));
 
         renderWithContext(<VirtualControls />);
@@ -510,7 +521,46 @@ describe('<VirtualControls />', () => {
         expect(setLocalLinkActivePlayerSpy).toHaveBeenCalledExactlyOnceWith(
           nextPlayer
         );
+        expect(
+          screen.getByLabelText('Toggle Local-link-player')
+        ).toHaveTextContent(`P${nextPlayer}`);
       }
     );
+
+    it('updates the active player after a local-link status change', async () => {
+      let activePlayer: LinkPlayer = 1;
+      const setLocalLinkActivePlayerSpy: (player: LinkPlayer) => void = vi.fn();
+      const emulator = {
+        getCurrentAutoSaveStatePath: () => null,
+        getCurrentGameName: () => 'some_rom.gba',
+        getLocalLinkStatus: () => ({ activePlayer, running: true }),
+        setLocalLinkActivePlayer: setLocalLinkActivePlayerSpy
+      } as GBAEmulator;
+      const { useEmulatorContext: original } = await vi.importActual<
+        typeof contextHooks
+      >('../../hooks/context.tsx');
+
+      vi.spyOn(contextHooks, 'useEmulatorContext').mockImplementation(() => ({
+        ...original(),
+        emulator
+      }));
+
+      renderWithContext(<VirtualControls />);
+
+      activePlayer = 2;
+      act(() => {
+        notifyLocalLinkStatusChanged(emulator);
+      });
+
+      expect(
+        screen.getByLabelText('Toggle Local-link-player')
+      ).toHaveTextContent('P2');
+
+      await userEvent.click(
+        screen.getByLabelText('Toggle Local-link-player')
+      );
+
+      expect(setLocalLinkActivePlayerSpy).toHaveBeenCalledExactlyOnceWith(1);
+    });
   });
 });

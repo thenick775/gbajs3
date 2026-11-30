@@ -26,12 +26,15 @@ import {
   useLayoutContext
 } from '../../hooks/context.tsx';
 import { useAddCallbacks } from '../../hooks/emulator/use-add-callbacks.tsx';
+import {
+  notifyLocalLinkStatusChanged,
+  useLocalLinkStatus
+} from '../../hooks/emulator/use-local-link-status.tsx';
 import { useQuickReload } from '../../hooks/emulator/use-quick-reload.tsx';
 import { Copy } from '../shared/styled.tsx';
 
 import type { AreVirtualControlsEnabledProps } from '../modals/controls/virtual-controls-form.tsx';
 import type { CurrentSaveStateSlots } from '../modals/save-states.tsx';
-import type { LinkLocalStatus } from '@thenick775/mgba-wasm';
 
 const VirtualButtonTextLarge = styled(Copy)`
   text-align: center;
@@ -80,6 +83,7 @@ export const VirtualControls = () => {
   const virtualControlToastId = useId();
   const { quickReload } = useQuickReload();
   const { syncActionIfEnabled } = useAddCallbacks();
+  const localLinkStatus = useLocalLinkStatus();
   const isEmulatorReady = !!emulator;
   const [selectedLocalLinkPlayer, setSelectedLocalLinkPlayer] = useState(1);
   const [currentSaveStateSlots] = useLocalStorage<CurrentSaveStateSlots>(
@@ -96,9 +100,6 @@ export const VirtualControls = () => {
   const controlPanelBounds =
     controlPanelLayout?.originalBounds ?? initialBounds?.controlPanel;
   const canvasBounds = screenLayout?.originalBounds ?? initialBounds?.screen;
-  const localLinkStatus: LinkLocalStatus | undefined =
-    emulator?.getLocalLinkStatus();
-
   if (!controlPanelBounds || !canvasBounds) return null;
 
   const shouldShowVirtualControl = (virtualControlEnabled?: boolean) => {
@@ -543,7 +544,10 @@ export const VirtualControls = () => {
         </LocalLinkPlayerSwitchText>
       ),
       onPointerDown: () => {
-        emulator?.setLocalLinkActivePlayer(nextLocalLinkPlayer);
+        if (emulator) {
+          emulator.setLocalLinkActivePlayer(nextLocalLinkPlayer);
+          notifyLocalLinkStatusChanged(emulator);
+        }
         setSelectedLocalLinkPlayer(nextLocalLinkPlayer);
       },
       width: 40,
