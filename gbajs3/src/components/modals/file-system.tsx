@@ -1,6 +1,6 @@
 import { Button } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { useEffect, useReducer } from 'react';
+import { useCallback, useEffect, useReducer } from 'react';
 
 import { EmulatorFileSystem } from './file-system/emulator-file-system.tsx';
 import { ModalBody } from './modal-body.tsx';
@@ -29,8 +29,11 @@ export const FileSystemModal = () => {
     () => emulator?.listAllFiles()
   );
 
-  const autoSaveStatePath = emulator?.getCurrentAutoSaveStatePath();
-  const { modifiedTime } = useFileStat(autoSaveStatePath);
+  const getAutoSaveStatePath = useCallback(
+    () => emulator?.getCurrentAutoSaveStatePath(),
+    [emulator]
+  );
+  const { modifiedTime } = useFileStat(getAutoSaveStatePath);
 
   // the only flow that can force the file system to change without user interaction after the modal
   // is open is the auto save state timer, if the modified time of the current auto save state has

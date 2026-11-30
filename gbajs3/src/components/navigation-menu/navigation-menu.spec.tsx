@@ -8,6 +8,7 @@ import { NavigationMenu } from './navigation-menu.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
 import { GbaDarkTheme } from '../../context/theme/theme.tsx';
 import * as contextHooks from '../../hooks/context.tsx';
+import { notifyLocalRomsChanged } from '../../hooks/emulator/use-local-rom-count.tsx';
 import * as quickReloadHooks from '../../hooks/emulator/use-quick-reload.tsx';
 import * as stopLocalLinkSessionHooks from '../../hooks/emulator/use-stop-local-link-session.tsx';
 import * as logoutHooks from '../../hooks/use-logout.tsx';
@@ -18,6 +19,12 @@ import type {
   UseMutationResult
 } from '@tanstack/react-query';
 import type { LinkPlayer } from '@thenick775/mgba-wasm';
+
+const FileSystemChangeTrigger = () => {
+  return (
+    <button onClick={notifyLocalRomsChanged}>Trigger file system change</button>
+  );
+};
 
 describe('<NavigationMenu />', () => {
   it('renders menu button and closed menu by default on mobile', () => {
@@ -341,6 +348,43 @@ describe('<NavigationMenu />', () => {
 
       expect(menuNode).toBeInTheDocument();
       expect(menuNode).toBeDisabled();
+    });
+
+    it('updates Load Local Rom when the file system changes', async () => {
+      const roms: string[] = [];
+      const { useEmulatorContext: originalEmulator } = await vi.importActual<
+        typeof contextHooks
+      >('../../hooks/context.tsx');
+
+      vi.spyOn(contextHooks, 'useEmulatorContext').mockImplementation(() => ({
+        ...originalEmulator(),
+        emulator: {
+          getCurrentAutoSaveStatePath: () => null,
+          getCurrentGameName: () => undefined,
+          getLocalLinkStatus: () => ({ running: false }),
+          listRoms: () => roms
+        } as GBAEmulator
+      }));
+
+      renderWithContext(
+        <>
+          <NavigationMenu />
+          <FileSystemChangeTrigger />
+        </>
+      );
+
+      const loadLocalRom = screen.getByRole('button', {
+        name: 'Load Local Rom'
+      });
+      expect(loadLocalRom).toBeDisabled();
+
+      roms.push('some_rom.gba');
+      await userEvent.click(screen.getByText('Trigger file system change'));
+      expect(loadLocalRom).toBeEnabled();
+
+      roms.pop();
+      await userEvent.click(screen.getByText('Trigger file system change'));
+      expect(loadLocalRom).toBeDisabled();
     });
 
     it('Local Link Cable opens modal when local ROMs are present', async () => {

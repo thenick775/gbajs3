@@ -43,6 +43,7 @@ import {
   useDragContext,
   useLayoutContext
 } from '../../hooks/context.tsx';
+import { useLocalRomCount } from '../../hooks/emulator/use-local-rom-count.tsx';
 import { useQuickReload } from '../../hooks/emulator/use-quick-reload.tsx';
 import { useStopLocalLinkSession } from '../../hooks/emulator/use-stop-local-link-session.tsx';
 import { useLogout } from '../../hooks/use-logout.tsx';
@@ -186,6 +187,7 @@ export const NavigationMenu = () => {
   const fullScreenToastId = useId();
   const { quickReload, isQuickReloadAvailable } = useQuickReload();
   const stopLocalLinkSession = useStopLocalLinkSession();
+  const localRomCount = useLocalRomCount();
 
   const isExpanded =
     isExpandedByUser ?? (isLargerThanPhone && !isMobileLandscape);
@@ -193,7 +195,7 @@ export const NavigationMenu = () => {
   const isMenuItemDisabledByAuth = !isAuthenticated();
   const hasApiLocation = !!import.meta.env.VITE_GBA_SERVER_LOCATION;
   const hasGoogleClientId = !!import.meta.env.VITE_GOOGLE_CLIENT_ID;
-  const hasNoLocalRoms = isEmulatorReady && !emulator.listRoms().length;
+  const hasNoLocalRoms = isEmulatorReady && !localRomCount;
   const localLinkStatus = emulator?.getLocalLinkStatus();
   const isLocalLinkRunning = !!localLinkStatus?.running;
 

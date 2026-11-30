@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { emulatorSettingsLocalStorageKey } from '../../context/emulator/consts.ts';
 import { useEmulatorContext } from '../context.tsx';
 import { useFileStat } from './use-file-stat.tsx';
+import { notifyLocalRomsChanged } from './use-local-rom-count.tsx';
 
 import type { EmulatorSettings } from '../../components/modals/emulator-settings.tsx';
 
@@ -46,6 +47,7 @@ export const useAddCallbacks = () => {
         if (fileSystemNotificationsEnabled && withToast)
           toast.success('Saved File System', { id: savedFileSystemToastId });
       }
+      notifyLocalRomsChanged();
     },
     [
       saveFileSystemOnCreateUpdateDelete,

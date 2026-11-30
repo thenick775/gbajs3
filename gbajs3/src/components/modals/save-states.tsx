@@ -213,14 +213,22 @@ export const SaveStatesModal = () => {
       }));
   };
 
-  const autoSaveStateData = emulator?.getAutoSaveState();
+  const getAutoSaveStatePath = useCallback(
+    () => emulator?.getCurrentAutoSaveStatePath(),
+    [emulator]
+  );
+  const { modifiedTime, trigger } = useFileStat(getAutoSaveStatePath);
+  const autoSaveStateData = useMemo(
+    () =>
+      modifiedTime === null || modifiedTime === undefined
+        ? undefined
+        : emulator?.getAutoSaveState(),
+    [emulator, modifiedTime]
+  );
   const autoSaveStateNameWithoutPath = autoSaveStateData?.autoSaveStateName
     .split('/')
     .pop();
   const autoSaveStateImage = uint8ArrayToBase64DataUrl(autoSaveStateData?.data);
-
-  const autoSaveStatePath = emulator?.getCurrentAutoSaveStatePath();
-  const { trigger } = useFileStat(autoSaveStatePath);
 
   const toggleCurrentSaveStatePreview = (saveStateName: string) => {
     setCurrentSaveStatePreview(
