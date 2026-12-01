@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 
 import { useEmulatorContext } from '../context.tsx';
 
@@ -17,10 +17,8 @@ export const notifyLocalRomsChanged = () => {
 
 export const useLocalRomCount = () => {
   const { emulator } = useEmulatorContext();
-  const getSnapshot = useCallback(
-    () => emulator?.listRoms().length ?? 0,
-    [emulator]
+  return useSyncExternalStore(
+    subscribe,
+    () => emulator?.listRoms().length ?? 0
   );
-
-  return useSyncExternalStore(subscribe, getSnapshot);
 };

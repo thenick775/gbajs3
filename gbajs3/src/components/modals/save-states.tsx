@@ -1,7 +1,7 @@
 import { Button, Collapse, IconButton } from '@mui/material';
 import { useTheme, styled } from '@mui/material/styles';
 import { useLocalStorage } from '@uidotdev/usehooks';
-import { useCallback, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { BiError, BiTrash } from 'react-icons/bi';
 import { FaRegEye } from 'react-icons/fa';
 
@@ -184,21 +184,17 @@ export const SaveStatesModal = () => {
     string | null
   >(null);
 
-  const refreshSaveStates = useCallback(() => {
+  const refreshSaveStates = () => {
     const saveStatesList = emulator?.listCurrentSaveStates();
     setCurrentSaveStates(saveStatesList);
-  }, [emulator]);
+  };
 
-  const saveStateImageUrls = useMemo(
-    () =>
-      currentSaveStates
-        ?.map((saveState) => {
-          const binary = emulator?.getSaveState(saveState);
-          return uint8ArrayToBase64DataUrl(binary);
-        })
-        .filter((url): url is string => url !== undefined),
-    [emulator, currentSaveStates]
-  );
+  const saveStateImageUrls = currentSaveStates
+    ?.map((saveState) => {
+      const binary = emulator?.getSaveState(saveState);
+      return uint8ArrayToBase64DataUrl(binary);
+    })
+    .filter((url): url is string => url !== undefined);
 
   const currentGameName = emulator?.getCurrentGameName();
   const currentSaveStateSlot = currentGameName
@@ -213,18 +209,13 @@ export const SaveStatesModal = () => {
       }));
   };
 
-  const getAutoSaveStatePath = useCallback(
-    () => emulator?.getCurrentAutoSaveStatePath(),
-    [emulator]
+  const { modifiedTime, trigger } = useFileStat(() =>
+    emulator?.getCurrentAutoSaveStatePath()
   );
-  const { modifiedTime, trigger } = useFileStat(getAutoSaveStatePath);
-  const autoSaveStateData = useMemo(
-    () =>
-      modifiedTime === null || modifiedTime === undefined
-        ? undefined
-        : emulator?.getAutoSaveState(),
-    [emulator, modifiedTime]
-  );
+  const autoSaveStateData =
+    modifiedTime === null || modifiedTime === undefined
+      ? undefined
+      : emulator?.getAutoSaveState();
   const autoSaveStateNameWithoutPath = autoSaveStateData?.autoSaveStateName
     .split('/')
     .pop();

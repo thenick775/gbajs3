@@ -48,10 +48,7 @@ export const useLocalLinkStatus = () => {
     },
     [emulator]
   );
-  const getSnapshot = useCallback(
-    () => (emulator ? getStore(emulator).snapshot : undefined),
-    [emulator]
+  return useSyncExternalStore(subscribe, () =>
+    emulator ? getStore(emulator).snapshot : undefined
   );
-
-  return useSyncExternalStore(subscribe, getSnapshot);
 };

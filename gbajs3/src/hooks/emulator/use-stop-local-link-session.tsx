@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useEffect } from 'react';
 
 import { useEmulatorContext, useRunningContext } from '../context.tsx';
 import { useFadeCanvas } from '../use-fade-canvas.tsx';
@@ -14,14 +14,14 @@ export const useStopLocalLinkSession = () => {
     if (isRunning) cancelFade();
   }, [isRunning, cancelFade]);
 
-  const stopLocalLinkSession = useCallback(() => {
+  const stopLocalLinkSession = () => {
     if (emulator?.getLocalLinkStatus().running) {
       startFade(canvas, generateScreenshot(emulator));
       emulator.stopLocalLinkSession();
       notifyLocalLinkStatusChanged(emulator);
     }
     setIsRunning(false);
-  }, [canvas, emulator, setIsRunning, startFade]);
+  };
 
   return stopLocalLinkSession;
 };

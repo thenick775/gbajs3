@@ -1,5 +1,4 @@
 import { useLocalStorage } from '@uidotdev/usehooks';
-import { useCallback } from 'react';
 
 import { useAddCallbacks } from './use-add-callbacks.tsx';
 import { notifyLocalLinkStatusChanged } from './use-local-link-status.tsx';
@@ -63,8 +62,7 @@ export const useStartLocalLinkSession = () => {
   );
   const { addCallbacks } = useAddCallbacks();
 
-  const startLocalLinkSession = useCallback(
-    (formData: LocalLinkSessionOptions) => {
+  const startLocalLinkSession = (formData: LocalLinkSessionOptions) => {
       const player1RomPath = `${emulator?.filePaths().gamePath}/${formData.player1.rom}`;
       const player2RomPath = `${emulator?.filePaths().gamePath}/${formData.player2.rom}`;
       const player1SavePath = formData.player1.save
@@ -121,17 +119,7 @@ export const useStartLocalLinkSession = () => {
       }
 
       return !!isSuccessfulRun;
-    },
-    [
-      addCallbacks,
-      currentEmulatorVolume,
-      currentKeyBindings,
-      emulator,
-      emulatorSettings,
-      fastForwardMultiplier,
-      setIsRunning
-    ]
-  );
+  };
 
   return startLocalLinkSession;
 };
