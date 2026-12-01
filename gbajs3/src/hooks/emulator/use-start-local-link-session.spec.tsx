@@ -2,7 +2,7 @@ import { act } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import * as addCallbacksHooks from './use-add-callbacks.tsx';
-import { useLocalLinkStatus } from './use-local-link-status.tsx';
+import * as localLinkStatusHooks from './use-local-link-status.tsx';
 import { useStartLocalLinkSession } from './use-start-local-link-session.tsx';
 import { renderHookWithContext } from '../../../test/render-hook-with-context.tsx';
 import {
@@ -33,25 +33,19 @@ describe('useStartLocalLinkSession hook', () => {
     const setVolumeSpy: (volume: number) => void = vi.fn();
     const startLocalLinkSessionSpy: (
       config: LinkLocalStartSessionConfig
-    ) => boolean = vi.fn(() => {
-      localLink.running = true;
-      return true;
-    });
-    const localLink = { running: false };
-    const emulator = {
-      filePaths: () => ({ gamePath: '/games', savePath: '/saves' }),
-      getLocalLinkStatus: () => ({ running: localLink.running }),
-      remapKeyBindings: remapKeyBindingsSpy,
-      setCoreSettings: setCoreSettingsSpy,
-      setFastForwardMultiplier: setFastForwardMultiplierSpy,
-      setVolume: setVolumeSpy,
-      startLocalLinkSession: startLocalLinkSessionSpy
-    } as GBAEmulator;
+    ) => boolean = vi.fn(() => true);
 
     vi.spyOn(contextHooks, 'useEmulatorContext').mockImplementation(() => ({
       setCanvas: vi.fn(),
       canvas: null,
-      emulator
+      emulator: {
+        filePaths: () => ({ gamePath: '/games', savePath: '/saves' }),
+        remapKeyBindings: remapKeyBindingsSpy,
+        setCoreSettings: setCoreSettingsSpy,
+        setFastForwardMultiplier: setFastForwardMultiplierSpy,
+        setVolume: setVolumeSpy,
+        startLocalLinkSession: startLocalLinkSessionSpy
+      } as GBAEmulator
     }));
     vi.spyOn(contextHooks, 'useRunningContext').mockImplementation(() => ({
       isRunning: false,
@@ -61,11 +55,12 @@ describe('useStartLocalLinkSession hook', () => {
       addCallbacks: addCallbacksSpy,
       syncActionIfEnabled: vi.fn()
     }));
+    const notifyLocalLinkStatusChangedSpy = vi.spyOn(
+      localLinkStatusHooks,
+      'notifyLocalLinkStatusChanged'
+    );
 
     const { result } = renderHookWithContext(() => useStartLocalLinkSession());
-    const { result: status } = renderHookWithContext(() =>
-      useLocalLinkStatus()
-    );
 
     act(() => {
       expect(
@@ -91,7 +86,7 @@ describe('useStartLocalLinkSession hook', () => {
       player2: { romPath: '/games/rom2.gba', savePath: '/saves/file2.sav' }
     });
     expect(setIsRunningSpy).toHaveBeenCalledExactlyOnceWith(true);
-    expect(status.current).toEqual({ running: true });
+    expect(notifyLocalLinkStatusChangedSpy).toHaveBeenCalledOnce();
     expect(remapKeyBindingsSpy).not.toHaveBeenCalled();
     expect(addCallbacksSpy).toHaveBeenCalledExactlyOnceWith({
       autoSaveStateCaptureNotificationEnabled: true,
@@ -218,6 +213,10 @@ describe('useStartLocalLinkSession hook', () => {
       addCallbacks: addCallbacksSpy,
       syncActionIfEnabled: vi.fn()
     }));
+    const notifyLocalLinkStatusChangedSpy = vi.spyOn(
+      localLinkStatusHooks,
+      'notifyLocalLinkStatusChanged'
+    );
 
     const { result } = renderHookWithContext(() => useStartLocalLinkSession());
 
@@ -234,5 +233,6 @@ describe('useStartLocalLinkSession hook', () => {
     expect(setCoreSettingsSpy).toHaveBeenCalledOnce();
     expect(remapKeyBindingsSpy).not.toHaveBeenCalled();
     expect(addCallbacksSpy).not.toHaveBeenCalled();
+    expect(notifyLocalLinkStatusChangedSpy).not.toHaveBeenCalled();
   });
 });

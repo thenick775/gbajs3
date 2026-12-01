@@ -546,7 +546,7 @@ export const VirtualControls = () => {
       onPointerDown: () => {
         if (emulator) {
           emulator.setLocalLinkActivePlayer(nextLocalLinkPlayer);
-          notifyLocalLinkStatusChanged(emulator);
+          notifyLocalLinkStatusChanged();
         }
         setSelectedLocalLinkPlayer(nextLocalLinkPlayer);
       },

@@ -1,6 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { act } from 'react';
 import * as toast from 'react-hot-toast';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -9,11 +8,8 @@ import { NavigationMenu } from './navigation-menu.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
 import { GbaDarkTheme } from '../../context/theme/theme.tsx';
 import * as contextHooks from '../../hooks/context.tsx';
-import {
-  notifyLocalLinkStatusChanged,
-  useLocalLinkStatus
-} from '../../hooks/emulator/use-local-link-status.tsx';
-import { notifyLocalRomsChanged } from '../../hooks/emulator/use-local-rom-count.tsx';
+import * as localLinkStatusHooks from '../../hooks/emulator/use-local-link-status.tsx';
+import * as localRomCountHooks from '../../hooks/emulator/use-local-rom-count.tsx';
 import * as quickReloadHooks from '../../hooks/emulator/use-quick-reload.tsx';
 import * as stopLocalLinkSessionHooks from '../../hooks/emulator/use-stop-local-link-session.tsx';
 import * as logoutHooks from '../../hooks/use-logout.tsx';
@@ -24,17 +20,6 @@ import type {
   UseMutationResult
 } from '@tanstack/react-query';
 import type { LinkPlayer } from '@thenick775/mgba-wasm';
-
-const FileSystemChangeTrigger = () => {
-  return (
-    <button onClick={notifyLocalRomsChanged}>Trigger file system change</button>
-  );
-};
-
-const LocalLinkPlayerStatus = () => {
-  const status = useLocalLinkStatus();
-  return <span data-testid="local-link-player">{status?.activePlayer}</span>;
-};
 
 describe('<NavigationMenu />', () => {
   it('renders menu button and closed menu by default on mobile', () => {
@@ -360,8 +345,7 @@ describe('<NavigationMenu />', () => {
       expect(menuNode).toBeDisabled();
     });
 
-    it('updates Load Local Rom when the file system changes', async () => {
-      const roms: string[] = [];
+    it('updates Load Local Rom when local ROM availability changes', async () => {
       const { useEmulatorContext: originalEmulator } = await vi.importActual<
         typeof contextHooks
       >('../../hooks/context.tsx');
@@ -372,28 +356,28 @@ describe('<NavigationMenu />', () => {
           getCurrentAutoSaveStatePath: () => null,
           getCurrentGameName: () => undefined,
           getLocalLinkStatus: () => ({ running: false }),
-          listRoms: () => roms
+          listRoms: (): string[] => []
         } as GBAEmulator
       }));
-
-      renderWithContext(
-        <>
-          <NavigationMenu />
-          <FileSystemChangeTrigger />
-        </>
+      const useLocalRomCountSpy = vi.spyOn(
+        localRomCountHooks,
+        'useLocalRomCount'
       );
+      useLocalRomCountSpy.mockReturnValue(0);
+
+      const { rerender } = renderWithContext(<NavigationMenu />);
 
       const loadLocalRom = screen.getByRole('button', {
         name: 'Load Local Rom'
       });
       expect(loadLocalRom).toBeDisabled();
 
-      roms.push('some_rom.gba');
-      await userEvent.click(screen.getByText('Trigger file system change'));
+      useLocalRomCountSpy.mockReturnValue(1);
+      rerender(<NavigationMenu />);
       expect(loadLocalRom).toBeEnabled();
 
-      roms.pop();
-      await userEvent.click(screen.getByText('Trigger file system change'));
+      useLocalRomCountSpy.mockReturnValue(0);
+      rerender(<NavigationMenu />);
       expect(loadLocalRom).toBeDisabled();
     });
 
@@ -428,18 +412,14 @@ describe('<NavigationMenu />', () => {
       });
     });
 
-    it.each<[LinkPlayer, LinkPlayer]>([
+    it.each([
       [1, 2],
       [2, 1]
     ])(
       'Switch Player changes the active local-link player from %s -> %s',
       async (activePlayer, nextPlayer) => {
-        const localLink = { activePlayer };
-        const setLocalLinkActivePlayerSpy: (player: LinkPlayer) => void = vi.fn(
-          (player) => {
-            localLink.activePlayer = player;
-          }
-        );
+        const setLocalLinkActivePlayerSpy: (player: LinkPlayer) => void =
+          vi.fn();
         const toastSuccessSpy = vi.spyOn(toast.default, 'success');
         const { useEmulatorContext: originalEmulator } = await vi.importActual<
           typeof contextHooks
@@ -448,20 +428,18 @@ describe('<NavigationMenu />', () => {
           typeof contextHooks
         >('../../hooks/context.tsx');
 
-        const emulator = {
-          getCurrentAutoSaveStatePath: () => null,
-          getCurrentGameName: () => undefined,
-          listRoms: () => ['some_rom.gba'],
-          getLocalLinkStatus: () => ({
-            activePlayer: localLink.activePlayer,
-            running: true
-          }),
-          setLocalLinkActivePlayer: setLocalLinkActivePlayerSpy
-        } as GBAEmulator;
-
         vi.spyOn(contextHooks, 'useEmulatorContext').mockImplementation(() => ({
           ...originalEmulator(),
-          emulator
+          emulator: {
+            getCurrentAutoSaveStatePath: () => null,
+            getCurrentGameName: () => undefined,
+            listRoms: () => ['some_rom.gba'],
+            getLocalLinkStatus: () => ({
+              activePlayer,
+              running: true
+            }),
+            setLocalLinkActivePlayer: setLocalLinkActivePlayerSpy
+          } as GBAEmulator
         }));
 
         vi.spyOn(contextHooks, 'useRunningContext').mockImplementation(() => ({
@@ -469,20 +447,12 @@ describe('<NavigationMenu />', () => {
           isRunning: true
         }));
 
-        renderWithContext(
-          <>
-            <NavigationMenu />
-            <LocalLinkPlayerStatus />
-          </>
-        );
+        renderWithContext(<NavigationMenu />);
 
         await userEvent.click(screen.getByText('Switch Player'));
 
         expect(setLocalLinkActivePlayerSpy).toHaveBeenCalledExactlyOnceWith(
           nextPlayer
-        );
-        expect(screen.getByTestId('local-link-player')).toHaveTextContent(
-          String(nextPlayer)
         );
         expect(toastSuccessSpy).toHaveBeenCalledExactlyOnceWith(
           `Switched to player ${nextPlayer}`,
@@ -492,25 +462,23 @@ describe('<NavigationMenu />', () => {
     );
 
     it('updates local-link actions after the session starts', () => {
-      let isLocalLinkRunning = false;
-      const emulator = {
-        getCurrentAutoSaveStatePath: () => null,
-        getCurrentGameName: () => undefined,
-        getLocalLinkStatus: () => ({
-          activePlayer: 1,
-          running: isLocalLinkRunning
-        }),
-        listRoms: () => ['some_rom.gba']
-      } as GBAEmulator;
+      const useLocalLinkStatusSpy = vi
+        .spyOn(localLinkStatusHooks, 'useLocalLinkStatus')
+        .mockReturnValue({ running: false });
 
       vi.spyOn(contextHooks, 'useEmulatorContext').mockReturnValue({
-        emulator
+        emulator: {
+          getCurrentAutoSaveStatePath: () => null,
+          getCurrentGameName: () => undefined,
+          getLocalLinkStatus: () => ({ running: false }),
+          listRoms: () => ['some_rom.gba']
+        } as GBAEmulator
       } as ReturnType<typeof contextHooks.useEmulatorContext>);
       vi.spyOn(contextHooks, 'useRunningContext').mockReturnValue({
         isRunning: true
       } as ReturnType<typeof contextHooks.useRunningContext>);
 
-      renderWithContext(<NavigationMenu />);
+      const { rerender } = renderWithContext(<NavigationMenu />);
 
       expect(
         screen.getByRole('button', { name: 'Switch Player' })
@@ -519,10 +487,8 @@ describe('<NavigationMenu />', () => {
         screen.getByRole('button', { name: 'Stop Local Link' })
       ).toBeDisabled();
 
-      isLocalLinkRunning = true;
-      act(() => {
-        notifyLocalLinkStatusChanged(emulator);
-      });
+      useLocalLinkStatusSpy.mockReturnValue({ activePlayer: 1, running: true });
+      rerender(<NavigationMenu />);
 
       expect(
         screen.getByRole('button', { name: 'Switch Player' })

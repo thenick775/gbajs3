@@ -1,14 +1,12 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { SaveStatesModal } from './save-states.tsx';
-import { renderHookWithContext } from '../../../test/render-hook-with-context.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
 import * as contextHooks from '../../hooks/context.tsx';
 import * as addCallbackHooks from '../../hooks/emulator/use-add-callbacks.tsx';
 import * as useFileStatHooks from '../../hooks/emulator/use-file-stat.tsx';
-import { useFileStat } from '../../hooks/emulator/use-file-stat.tsx';
 import { saveStateSlotsLocalStorageKey } from '../controls/consts.tsx';
 
 import type { GBAEmulator } from '../../emulator/mgba/mgba-emulator.tsx';
@@ -77,7 +75,7 @@ describe('<SaveStatesModal />', () => {
     const getSaveStateSpy: (saveStateName: string) => Uint8Array = vi.fn(
       () => new Uint8Array()
     );
-    const getStat: GBAEmulator['getStat'] = () => createStat(1);
+    const getStat: (path: string) => FS.Stats = () => createStat(1);
 
     const { useEmulatorContext: original } = await vi.importActual<
       typeof contextHooks
@@ -109,16 +107,6 @@ describe('<SaveStatesModal />', () => {
   });
 
   it('renders an auto save captured while the modal is open', async () => {
-    const autoSave = {
-      state: null as { autoSaveStateName: string; data: Uint8Array } | null,
-      modifiedTime: null as number | null
-    };
-    const getStat: GBAEmulator['getStat'] = () => {
-      if (autoSave.modifiedTime === null)
-        throw new Error('File does not exist');
-
-      return createStat(autoSave.modifiedTime);
-    };
     const { useEmulatorContext: original } = await vi.importActual<
       typeof contextHooks
     >('../../hooks/context.tsx');
@@ -126,32 +114,31 @@ describe('<SaveStatesModal />', () => {
     vi.spyOn(contextHooks, 'useEmulatorContext').mockImplementation(() => ({
       ...original(),
       emulator: {
-        getAutoSaveState: () => autoSave.state,
-        getCurrentAutoSaveStatePath: () => autoSave.state?.autoSaveStateName,
-        getCurrentGameName: () => undefined,
-        getStat
+        getAutoSaveState: () => ({
+          autoSaveStateName: '/autosaves/rom0_auto.ss',
+          data: new Uint8Array([1, 2, 3])
+        }),
+        getCurrentAutoSaveStatePath: () => '/autosaves/rom0_auto.ss',
+        getCurrentGameName: () => undefined
       } as GBAEmulator
     }));
 
-    const { result } = renderHookWithContext(() => useFileStat());
-    renderWithContext(<SaveStatesModal />);
+    const useFileStatSpy = vi.spyOn(useFileStatHooks, 'useFileStat');
+    useFileStatSpy.mockReturnValue({
+      modifiedTime: undefined,
+      trigger: vi.fn()
+    });
+
+    const { rerender } = renderWithContext(<SaveStatesModal />);
 
     expect(
       screen.queryByRole('button', { name: 'rom0_auto.ss' })
     ).not.toBeInTheDocument();
 
-    autoSave.state = {
-      autoSaveStateName: '/autosaves/rom0_auto.ss',
-      data: new Uint8Array([1, 2, 3])
-    };
-    autoSave.modifiedTime = 1;
-    act(() => {
-      result.current.trigger();
-    });
+    useFileStatSpy.mockReturnValue({ modifiedTime: 1, trigger: vi.fn() });
+    rerender(<SaveStatesModal />);
 
-    expect(
-      screen.getByRole('button', { name: 'rom0_auto.ss' })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'rom0_auto.ss' })).toBeVisible();
   });
 
   it('updates current slot', async () => {
@@ -474,7 +461,7 @@ describe('<SaveStatesModal />', () => {
   });
 
   it('opens and closes auto save state preview', async () => {
-    const getStat: GBAEmulator['getStat'] = () => createStat(1);
+    const getStat: (path: string) => FS.Stats = () => createStat(1);
     const { useEmulatorContext: original } = await vi.importActual<
       typeof contextHooks
     >('../../hooks/context.tsx');

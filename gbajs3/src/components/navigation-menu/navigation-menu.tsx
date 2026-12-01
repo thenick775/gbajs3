@@ -189,7 +189,7 @@ export const NavigationMenu = () => {
   const menuHeaderId = useId();
   const screenshotToastId = useId();
   const fullScreenToastId = useId();
-  const switchPlayerToastId = useId();
+  const localLinkToastId = useId();
   const { quickReload, isQuickReloadAvailable } = useQuickReload();
   const stopLocalLinkSession = useStopLocalLinkSession();
   const localRomCount = useLocalRomCount();
@@ -374,9 +374,9 @@ export const NavigationMenu = () => {
                   emulator.getLocalLinkStatus().activePlayer;
                 const nextPlayer = currentPlayer === 1 ? 2 : 1;
                 emulator.setLocalLinkActivePlayer(nextPlayer);
-                notifyLocalLinkStatusChanged(emulator);
+                notifyLocalLinkStatusChanged();
                 toast.success(`Switched to player ${nextPlayer}`, {
-                  id: switchPlayerToastId
+                  id: localLinkToastId
                 });
               }}
             />
@@ -389,7 +389,7 @@ export const NavigationMenu = () => {
 
                 stopLocalLinkSession();
                 toast.success('Local link stopped', {
-                  id: switchPlayerToastId
+                  id: localLinkToastId
                 });
               }}
             />

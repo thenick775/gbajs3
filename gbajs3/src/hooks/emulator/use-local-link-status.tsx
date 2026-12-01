@@ -5,47 +5,33 @@ import { useEmulatorContext } from '../context.tsx';
 import type { GBAEmulator } from '../../emulator/mgba/mgba-emulator.tsx';
 import type { LinkLocalStatus } from '@thenick775/mgba-wasm';
 
-type LocalLinkStatusStore = {
-  listeners: Set<() => void>;
-  snapshot: LinkLocalStatus;
+const listeners = new Set<() => void>();
+let snapshot: LinkLocalStatus | undefined;
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
 };
 
-const stores = new WeakMap<GBAEmulator, LocalLinkStatusStore>();
-
-const getStore = (emulator: GBAEmulator) => {
-  let store = stores.get(emulator);
-
-  if (!store) {
-    store = {
-      listeners: new Set(),
-      snapshot: emulator.getLocalLinkStatus()
-    };
-    stores.set(emulator, store);
+const getSnapshot = (emulator: GBAEmulator | null) => {
+  const nextSnapshot = emulator?.getLocalLinkStatus();
+  if (
+    snapshot?.running !== nextSnapshot?.running ||
+    snapshot?.activePlayer !== nextSnapshot?.activePlayer
+  ) {
+    snapshot = nextSnapshot;
   }
 
-  return store;
+  return snapshot;
 };
 
-export const notifyLocalLinkStatusChanged = (emulator: GBAEmulator) => {
-  const store = stores.get(emulator);
-  if (!store) return;
-
-  store.snapshot = emulator.getLocalLinkStatus();
-  store.listeners.forEach((listener) => {
+export const notifyLocalLinkStatusChanged = () => {
+  listeners.forEach((listener) => {
     listener();
   });
 };
 
 export const useLocalLinkStatus = () => {
   const { emulator } = useEmulatorContext();
-  const subscribe = (listener: () => void) => {
-    if (!emulator) return () => undefined;
-
-    const store = getStore(emulator);
-    store.listeners.add(listener);
-    return () => store.listeners.delete(listener);
-  };
-  return useSyncExternalStore(subscribe, () =>
-    emulator ? getStore(emulator).snapshot : undefined
-  );
+  return useSyncExternalStore(subscribe, () => getSnapshot(emulator));
 };

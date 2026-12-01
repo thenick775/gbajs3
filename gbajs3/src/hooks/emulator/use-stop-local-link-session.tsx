@@ -18,7 +18,7 @@ export const useStopLocalLinkSession = () => {
     if (emulator?.getLocalLinkStatus().running) {
       startFade(canvas, generateScreenshot(emulator));
       emulator.stopLocalLinkSession();
-      notifyLocalLinkStatusChanged(emulator);
+      notifyLocalLinkStatusChanged();
     }
     setIsRunning(false);
   };

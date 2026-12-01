@@ -97,7 +97,7 @@ export const useStartLocalLinkSession = () => {
     setIsRunning(!!isSuccessfulRun);
 
     if (isSuccessfulRun) {
-      if (emulator) notifyLocalLinkStatusChanged(emulator);
+      if (emulator) notifyLocalLinkStatusChanged();
 
       if (currentKeyBindings) emulator?.remapKeyBindings(currentKeyBindings);
 

@@ -5,4 +5,4 @@ import { AllTheProviders } from './providers.tsx';
 import type { ReactNode } from 'react';
 
 export const renderWithContext = (testNode: ReactNode) =>
-  render(<AllTheProviders>{testNode}</AllTheProviders>);
+  render(testNode, { wrapper: AllTheProviders });

@@ -1,9 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useLocalLinkStatus } from './use-local-link-status.tsx';
+import * as localLinkStatusHooks from './use-local-link-status.tsx';
 import { useStopLocalLinkSession } from './use-stop-local-link-session.tsx';
-import { renderHookWithContext } from '../../../test/render-hook-with-context.tsx';
 import * as contextHooks from '../context.tsx';
 import * as fadeCanvasHooks from '../use-fade-canvas.tsx';
 
@@ -21,25 +20,20 @@ describe('useStopLocalLinkSession', () => {
     const deleteFileSpy: (filePath: string) => void = vi.fn();
     const setIsRunningSpy = vi.fn();
     const testCanvas = {} as HTMLCanvasElement;
-    const localLink = { running: true };
-    const emulator = {
-      filePaths: () => ({
-        screenshotsPath: '/screenshots'
-      }),
-      getLocalLinkStatus: () => ({ running: localLink.running }),
-      screenshot: screenshotSpy,
-      getFile: getFileSpy,
-      deleteFile: deleteFileSpy,
-      stopLocalLinkSession: () => {
-        localLink.running = false;
-        stopLocalLinkSessionSpy();
-      }
-    } as GBAEmulator;
 
     vi.spyOn(contextHooks, 'useEmulatorContext').mockImplementation(() => ({
       setCanvas: vi.fn(),
       canvas: testCanvas,
-      emulator
+      emulator: {
+        filePaths: () => ({
+          screenshotsPath: '/screenshots'
+        }),
+        getLocalLinkStatus: () => ({ running: true }),
+        screenshot: screenshotSpy,
+        getFile: getFileSpy,
+        deleteFile: deleteFileSpy,
+        stopLocalLinkSession: stopLocalLinkSessionSpy
+      } as GBAEmulator
     }));
 
     vi.spyOn(contextHooks, 'useRunningContext').mockImplementation(() => ({
@@ -51,11 +45,12 @@ describe('useStopLocalLinkSession', () => {
       startFade: startFadeSpy,
       cancelFade: cancelFadeSpy
     }));
+    const notifyLocalLinkStatusChangedSpy = vi.spyOn(
+      localLinkStatusHooks,
+      'notifyLocalLinkStatusChanged'
+    );
 
     const { result } = renderHook(() => useStopLocalLinkSession());
-    const { result: status } = renderHookWithContext(() =>
-      useLocalLinkStatus()
-    );
 
     expect(cancelFadeSpy).toHaveBeenCalledOnce();
 
@@ -76,7 +71,7 @@ describe('useStopLocalLinkSession', () => {
     );
     expect(stopLocalLinkSessionSpy).toHaveBeenCalledOnce();
     expect(setIsRunningSpy).toHaveBeenCalledExactlyOnceWith(false);
-    expect(status.current).toEqual({ running: false });
+    expect(notifyLocalLinkStatusChangedSpy).toHaveBeenCalledOnce();
   });
 
   it('sets running to false if emulator is not running', () => {
@@ -100,6 +95,10 @@ describe('useStopLocalLinkSession', () => {
       startFade: startFadeSpy,
       cancelFade: vi.fn()
     }));
+    const notifyLocalLinkStatusChangedSpy = vi.spyOn(
+      localLinkStatusHooks,
+      'notifyLocalLinkStatusChanged'
+    );
 
     const { result } = renderHook(() => useStopLocalLinkSession());
 
@@ -111,5 +110,6 @@ describe('useStopLocalLinkSession', () => {
     expect(stopLocalLinkSessionSpy).not.toHaveBeenCalled();
 
     expect(setIsRunningSpy).toHaveBeenCalledExactlyOnceWith(false);
+    expect(notifyLocalLinkStatusChangedSpy).not.toHaveBeenCalled();
   });
 });
