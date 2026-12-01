@@ -8,6 +8,8 @@ import { NavigationMenu } from './navigation-menu.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
 import { GbaDarkTheme } from '../../context/theme/theme.tsx';
 import * as contextHooks from '../../hooks/context.tsx';
+import * as localLinkStatusHooks from '../../hooks/emulator/use-local-link-status.tsx';
+import * as localRomCountHooks from '../../hooks/emulator/use-local-rom-count.tsx';
 import * as quickReloadHooks from '../../hooks/emulator/use-quick-reload.tsx';
 import * as stopLocalLinkSessionHooks from '../../hooks/emulator/use-stop-local-link-session.tsx';
 import * as logoutHooks from '../../hooks/use-logout.tsx';
@@ -343,6 +345,42 @@ describe('<NavigationMenu />', () => {
       expect(menuNode).toBeDisabled();
     });
 
+    it('updates Load Local Rom when local ROM availability changes', async () => {
+      const { useEmulatorContext: originalEmulator } = await vi.importActual<
+        typeof contextHooks
+      >('../../hooks/context.tsx');
+
+      vi.spyOn(contextHooks, 'useEmulatorContext').mockImplementation(() => ({
+        ...originalEmulator(),
+        emulator: {
+          getCurrentAutoSaveStatePath: () => null,
+          getCurrentGameName: () => undefined,
+          getLocalLinkStatus: () => ({ running: false }),
+          listRoms: (): string[] => []
+        } as GBAEmulator
+      }));
+      const useLocalRomCountSpy = vi.spyOn(
+        localRomCountHooks,
+        'useLocalRomCount'
+      );
+      useLocalRomCountSpy.mockReturnValue(0);
+
+      const { rerender } = renderWithContext(<NavigationMenu />);
+
+      const loadLocalRom = screen.getByRole('button', {
+        name: 'Load Local Rom'
+      });
+      expect(loadLocalRom).toBeDisabled();
+
+      useLocalRomCountSpy.mockReturnValue(1);
+      rerender(<NavigationMenu />);
+      expect(loadLocalRom).toBeEnabled();
+
+      useLocalRomCountSpy.mockReturnValue(0);
+      rerender(<NavigationMenu />);
+      expect(loadLocalRom).toBeDisabled();
+    });
+
     it('Local Link Cable opens modal when local ROMs are present', async () => {
       const openModalSpy = vi.fn();
       const {
@@ -417,10 +455,48 @@ describe('<NavigationMenu />', () => {
           nextPlayer
         );
         expect(toastSuccessSpy).toHaveBeenCalledExactlyOnceWith(
-          `Switched to player ${nextPlayer}`
+          `Switched to player ${nextPlayer}`,
+          { id: expect.any(String) }
         );
       }
     );
+
+    it('updates local-link actions after the session starts', () => {
+      const useLocalLinkStatusSpy = vi
+        .spyOn(localLinkStatusHooks, 'useLocalLinkStatus')
+        .mockReturnValue({ running: false });
+
+      vi.spyOn(contextHooks, 'useEmulatorContext').mockReturnValue({
+        emulator: {
+          getCurrentAutoSaveStatePath: () => null,
+          getCurrentGameName: () => undefined,
+          getLocalLinkStatus: () => ({ running: false }),
+          listRoms: () => ['some_rom.gba']
+        } as GBAEmulator
+      } as ReturnType<typeof contextHooks.useEmulatorContext>);
+      vi.spyOn(contextHooks, 'useRunningContext').mockReturnValue({
+        isRunning: true
+      } as ReturnType<typeof contextHooks.useRunningContext>);
+
+      const { rerender } = renderWithContext(<NavigationMenu />);
+
+      expect(
+        screen.getByRole('button', { name: 'Switch Player' })
+      ).toBeDisabled();
+      expect(
+        screen.getByRole('button', { name: 'Stop Local Link' })
+      ).toBeDisabled();
+
+      useLocalLinkStatusSpy.mockReturnValue({ activePlayer: 1, running: true });
+      rerender(<NavigationMenu />);
+
+      expect(
+        screen.getByRole('button', { name: 'Switch Player' })
+      ).toBeEnabled();
+      expect(
+        screen.getByRole('button', { name: 'Stop Local Link' })
+      ).toBeEnabled();
+    });
 
     it('Stop Local Link stops the active session', async () => {
       const stopLocalLinkSessionSpy = vi.fn();
@@ -458,7 +534,8 @@ describe('<NavigationMenu />', () => {
 
       expect(stopLocalLinkSessionSpy).toHaveBeenCalledOnce();
       expect(toastSuccessSpy).toHaveBeenCalledExactlyOnceWith(
-        'Local link stopped'
+        'Local link stopped',
+        { id: expect.any(String) }
       );
     });
 

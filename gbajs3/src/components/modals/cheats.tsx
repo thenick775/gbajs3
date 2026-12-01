@@ -1,6 +1,6 @@
 import { Button, IconButton, TextField } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { useCallback, useId, useMemo, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { BiTrash } from 'react-icons/bi';
 
@@ -76,12 +76,9 @@ export const CheatsModal = () => {
   const cheatsFormId = useId();
   const defaultCheat = { desc: '', code: '', enable: true };
 
-  const [rawCheats, parsedCheats] = useMemo(() => {
-    const cheatsFile = emulator?.getCurrentCheatsFile();
-    const rawCheats = new TextDecoder().decode(cheatsFile);
-
-    return [rawCheats, emulator?.parseCheatsString(rawCheats)];
-  }, [emulator]);
+  const cheatsFile = emulator?.getCurrentCheatsFile();
+  const rawCheats = new TextDecoder().decode(cheatsFile);
+  const parsedCheats = emulator?.parseCheatsString(rawCheats);
 
   const {
     register,
@@ -105,14 +102,14 @@ export const CheatsModal = () => {
     name: 'cheats'
   });
 
-  const refreshForm = useCallback(() => {
+  const refreshForm = () => {
     const cheatsFile = emulator?.getCurrentCheatsFile();
     const rawCheats = new TextDecoder().decode(cheatsFile);
     const parsedCheats = emulator?.parseCheatsString(rawCheats) ?? [];
 
     if (viewRawCheats) setValue('cheats', parsedCheats);
     else setValue('rawCheats', rawCheats);
-  }, [emulator, setValue, viewRawCheats]);
+  };
 
   return (
     <>

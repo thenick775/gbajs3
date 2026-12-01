@@ -1,10 +1,11 @@
 import { useLocalStorage } from '@uidotdev/usehooks';
-import { useCallback, useId } from 'react';
+import { useId } from 'react';
 import toast from 'react-hot-toast';
 
 import { emulatorSettingsLocalStorageKey } from '../../context/emulator/consts.ts';
 import { useEmulatorContext } from '../context.tsx';
 import { useFileStat } from './use-file-stat.tsx';
+import { notifyLocalRomsChanged } from './use-local-rom-count.tsx';
 
 import type { EmulatorSettings } from '../../components/modals/emulator-settings.tsx';
 
@@ -39,60 +40,46 @@ export const useAddCallbacks = () => {
   const fileSystemNotificationsEnabled =
     emulatorSettings?.fileSystemNotificationsEnabled;
 
-  const syncActionIfEnabled = useCallback(
-    async ({ withToast = true }: SyncActionIfEnabledProps = {}) => {
-      if (saveFileSystemOnCreateUpdateDelete) {
-        await emulator?.fsSync();
-        if (fileSystemNotificationsEnabled && withToast)
-          toast.success('Saved File System', { id: savedFileSystemToastId });
-      }
-    },
-    [
-      saveFileSystemOnCreateUpdateDelete,
-      fileSystemNotificationsEnabled,
-      emulator,
-      savedFileSystemToastId
-    ]
-  );
+  const syncActionIfEnabled = async ({
+    withToast = true
+  }: SyncActionIfEnabledProps = {}) => {
+    if (saveFileSystemOnCreateUpdateDelete) {
+      await emulator?.fsSync();
+      if (fileSystemNotificationsEnabled && withToast)
+        toast.success('Saved File System', { id: savedFileSystemToastId });
+    }
+    notifyLocalRomsChanged();
+  };
 
-  const addCallbacks = useCallback(
-    (options: CoreCallbackOptions) =>
-      emulator?.addCoreCallbacks({
-        saveDataUpdatedCallback: optionalFunc(
-          options.saveFileSystemOnInGameSave,
-          async () => {
-            await emulator.fsSync();
-            if (options.fileSystemNotificationsEnabled)
-              toast.success('Saved File System', {
-                id: savedFileSystemToastId
-              });
-          }
-        ),
-        autoSaveStateLoadedCallback: optionalFunc(
-          options.autoSaveStateLoadNotificationEnabled,
-          () =>
-            toast.success('Auto save state loaded', {
-              id: autoSaveStateLoadedToastId
-            })
-        ),
-        autoSaveStateCapturedCallback: optionalFunc(
-          options.autoSaveStateCaptureNotificationEnabled,
-          () => {
-            toast.success('Auto save state captured', {
-              id: autoSaveStateCapturedToastId
+  const addCallbacks = (options: CoreCallbackOptions) =>
+    emulator?.addCoreCallbacks({
+      saveDataUpdatedCallback: optionalFunc(
+        options.saveFileSystemOnInGameSave,
+        async () => {
+          await emulator.fsSync();
+          if (options.fileSystemNotificationsEnabled)
+            toast.success('Saved File System', {
+              id: savedFileSystemToastId
             });
-            trigger();
-          }
-        )
-      }),
-    [
-      autoSaveStateCapturedToastId,
-      autoSaveStateLoadedToastId,
-      emulator,
-      savedFileSystemToastId,
-      trigger
-    ]
-  );
+        }
+      ),
+      autoSaveStateLoadedCallback: optionalFunc(
+        options.autoSaveStateLoadNotificationEnabled,
+        () =>
+          toast.success('Auto save state loaded', {
+            id: autoSaveStateLoadedToastId
+          })
+      ),
+      autoSaveStateCapturedCallback: optionalFunc(
+        options.autoSaveStateCaptureNotificationEnabled,
+        () => {
+          toast.success('Auto save state captured', {
+            id: autoSaveStateCapturedToastId
+          });
+          trigger();
+        }
+      )
+    });
 
   return {
     addCallbacks,

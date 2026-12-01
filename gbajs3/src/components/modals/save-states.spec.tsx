@@ -11,6 +11,22 @@ import { saveStateSlotsLocalStorageKey } from '../controls/consts.tsx';
 
 import type { GBAEmulator } from '../../emulator/mgba/mgba-emulator.tsx';
 
+const createStat = (mtime: number) => ({
+  dev: 0,
+  ino: 0,
+  mode: 0,
+  nlink: 0,
+  uid: 0,
+  gid: 0,
+  rdev: 0,
+  size: 0,
+  blksize: 0,
+  blocks: 0,
+  atime: new Date(mtime),
+  mtime: new Date(mtime),
+  ctime: new Date(mtime)
+});
+
 describe('<SaveStatesModal />', () => {
   it('renders if emulator is null', () => {
     renderWithContext(<SaveStatesModal />);
@@ -59,6 +75,7 @@ describe('<SaveStatesModal />', () => {
     const getSaveStateSpy: (saveStateName: string) => Uint8Array = vi.fn(
       () => new Uint8Array()
     );
+    const getStat: (path: string) => FS.Stats = () => createStat(1);
 
     const { useEmulatorContext: original } = await vi.importActual<
       typeof contextHooks
@@ -74,7 +91,8 @@ describe('<SaveStatesModal />', () => {
           autoSaveStateName: 'rom0_auto.ss',
           data: new Uint8Array([1, 2, 3])
         }),
-        getCurrentAutoSaveStatePath: () => null
+        getCurrentAutoSaveStatePath: () => 'rom0_auto.ss',
+        getStat
       } as GBAEmulator
     }));
 
@@ -86,6 +104,41 @@ describe('<SaveStatesModal />', () => {
       screen.getByRole('button', { name: 'rom0.ss0' })
     ).toBeInTheDocument();
     expect(getSaveStateSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it('renders an auto save captured while the modal is open', async () => {
+    const { useEmulatorContext: original } = await vi.importActual<
+      typeof contextHooks
+    >('../../hooks/context.tsx');
+
+    vi.spyOn(contextHooks, 'useEmulatorContext').mockImplementation(() => ({
+      ...original(),
+      emulator: {
+        getAutoSaveState: () => ({
+          autoSaveStateName: '/autosaves/rom0_auto.ss',
+          data: new Uint8Array([1, 2, 3])
+        }),
+        getCurrentAutoSaveStatePath: () => '/autosaves/rom0_auto.ss',
+        getCurrentGameName: () => undefined
+      } as GBAEmulator
+    }));
+
+    const useFileStatSpy = vi.spyOn(useFileStatHooks, 'useFileStat');
+    useFileStatSpy.mockReturnValue({
+      modifiedTime: undefined,
+      trigger: vi.fn()
+    });
+
+    const { rerender } = renderWithContext(<SaveStatesModal />);
+
+    expect(
+      screen.queryByRole('button', { name: 'rom0_auto.ss' })
+    ).not.toBeInTheDocument();
+
+    useFileStatSpy.mockReturnValue({ modifiedTime: 1, trigger: vi.fn() });
+    rerender(<SaveStatesModal />);
+
+    expect(screen.getByRole('button', { name: 'rom0_auto.ss' })).toBeVisible();
   });
 
   it('updates current slot', async () => {
@@ -281,6 +334,7 @@ describe('<SaveStatesModal />', () => {
 
     vi.spyOn(useFileStatHooks, 'useFileStat').mockImplementation(() => ({
       ...originalFileStat(),
+      modifiedTime: 1,
       trigger: triggerSpy
     }));
 
@@ -407,6 +461,7 @@ describe('<SaveStatesModal />', () => {
   });
 
   it('opens and closes auto save state preview', async () => {
+    const getStat: (path: string) => FS.Stats = () => createStat(1);
     const { useEmulatorContext: original } = await vi.importActual<
       typeof contextHooks
     >('../../hooks/context.tsx');
@@ -420,7 +475,8 @@ describe('<SaveStatesModal />', () => {
           autoSaveStateName: 'rom0_auto.ss',
           data: new Uint8Array([1, 2, 3])
         }),
-        getCurrentAutoSaveStatePath: () => null
+        getCurrentAutoSaveStatePath: () => 'rom0_auto.ss',
+        getStat
       } as GBAEmulator
     }));
 

@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import * as localLinkStatusHooks from './use-local-link-status.tsx';
 import { useStopLocalLinkSession } from './use-stop-local-link-session.tsx';
 import * as contextHooks from '../context.tsx';
 import * as fadeCanvasHooks from '../use-fade-canvas.tsx';
@@ -44,6 +45,10 @@ describe('useStopLocalLinkSession', () => {
       startFade: startFadeSpy,
       cancelFade: cancelFadeSpy
     }));
+    const notifyLocalLinkStatusChangedSpy = vi.spyOn(
+      localLinkStatusHooks,
+      'notifyLocalLinkStatusChanged'
+    );
 
     const { result } = renderHook(() => useStopLocalLinkSession());
 
@@ -66,6 +71,7 @@ describe('useStopLocalLinkSession', () => {
     );
     expect(stopLocalLinkSessionSpy).toHaveBeenCalledOnce();
     expect(setIsRunningSpy).toHaveBeenCalledExactlyOnceWith(false);
+    expect(notifyLocalLinkStatusChangedSpy).toHaveBeenCalledOnce();
   });
 
   it('sets running to false if emulator is not running', () => {
@@ -89,6 +95,10 @@ describe('useStopLocalLinkSession', () => {
       startFade: startFadeSpy,
       cancelFade: vi.fn()
     }));
+    const notifyLocalLinkStatusChangedSpy = vi.spyOn(
+      localLinkStatusHooks,
+      'notifyLocalLinkStatusChanged'
+    );
 
     const { result } = renderHook(() => useStopLocalLinkSession());
 
@@ -100,5 +110,6 @@ describe('useStopLocalLinkSession', () => {
     expect(stopLocalLinkSessionSpy).not.toHaveBeenCalled();
 
     expect(setIsRunningSpy).toHaveBeenCalledExactlyOnceWith(false);
+    expect(notifyLocalLinkStatusChangedSpy).not.toHaveBeenCalled();
   });
 });

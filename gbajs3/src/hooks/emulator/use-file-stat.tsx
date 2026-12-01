@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 
 import { useEmulatorContext } from '../context.tsx';
 
@@ -15,20 +15,22 @@ const trigger = () => {
   });
 };
 
-export const useFileStat = (path?: string | null) => {
+type FilePath = string | null | undefined;
+
+export const useFileStat = (path?: FilePath | (() => FilePath)) => {
   const { emulator } = useEmulatorContext();
-  const getSnapshot = useCallback(() => {
-    if (!path) return undefined;
+  const modifiedTime = useSyncExternalStore(subscribe, () => {
+    const filePath = typeof path === 'function' ? path() : path;
+
+    if (!filePath) return undefined;
     if (!emulator) return undefined;
 
     try {
-      return emulator.getStat(path).mtime.getTime();
+      return emulator.getStat(filePath).mtime.getTime();
     } catch {
       return null;
     }
-  }, [path, emulator]);
-
-  const modifiedTime = useSyncExternalStore(subscribe, getSnapshot);
+  });
 
   return { modifiedTime, trigger };
 };

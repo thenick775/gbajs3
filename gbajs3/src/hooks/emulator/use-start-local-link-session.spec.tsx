@@ -2,6 +2,7 @@ import { act } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import * as addCallbacksHooks from './use-add-callbacks.tsx';
+import * as localLinkStatusHooks from './use-local-link-status.tsx';
 import { useStartLocalLinkSession } from './use-start-local-link-session.tsx';
 import { renderHookWithContext } from '../../../test/render-hook-with-context.tsx';
 import {
@@ -54,6 +55,10 @@ describe('useStartLocalLinkSession hook', () => {
       addCallbacks: addCallbacksSpy,
       syncActionIfEnabled: vi.fn()
     }));
+    const notifyLocalLinkStatusChangedSpy = vi.spyOn(
+      localLinkStatusHooks,
+      'notifyLocalLinkStatusChanged'
+    );
 
     const { result } = renderHookWithContext(() => useStartLocalLinkSession());
 
@@ -81,6 +86,7 @@ describe('useStartLocalLinkSession hook', () => {
       player2: { romPath: '/games/rom2.gba', savePath: '/saves/file2.sav' }
     });
     expect(setIsRunningSpy).toHaveBeenCalledExactlyOnceWith(true);
+    expect(notifyLocalLinkStatusChangedSpy).toHaveBeenCalledOnce();
     expect(remapKeyBindingsSpy).not.toHaveBeenCalled();
     expect(addCallbacksSpy).toHaveBeenCalledExactlyOnceWith({
       autoSaveStateCaptureNotificationEnabled: true,
@@ -207,6 +213,10 @@ describe('useStartLocalLinkSession hook', () => {
       addCallbacks: addCallbacksSpy,
       syncActionIfEnabled: vi.fn()
     }));
+    const notifyLocalLinkStatusChangedSpy = vi.spyOn(
+      localLinkStatusHooks,
+      'notifyLocalLinkStatusChanged'
+    );
 
     const { result } = renderHookWithContext(() => useStartLocalLinkSession());
 
@@ -223,5 +233,6 @@ describe('useStartLocalLinkSession hook', () => {
     expect(setCoreSettingsSpy).toHaveBeenCalledOnce();
     expect(remapKeyBindingsSpy).not.toHaveBeenCalled();
     expect(addCallbacksSpy).not.toHaveBeenCalled();
+    expect(notifyLocalLinkStatusChangedSpy).not.toHaveBeenCalled();
   });
 });

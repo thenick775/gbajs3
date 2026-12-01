@@ -9,6 +9,7 @@ import { renderWithContext } from '../../../test/render-with-context.tsx';
 import { GbaDarkTheme } from '../../context/theme/theme.tsx';
 import * as contextHooks from '../../hooks/context.tsx';
 import * as addCallbackHooks from '../../hooks/emulator/use-add-callbacks.tsx';
+import * as localLinkStatusHooks from '../../hooks/emulator/use-local-link-status.tsx';
 import * as quickReloadHooks from '../../hooks/emulator/use-quick-reload.tsx';
 
 import type { GBAEmulator } from '../../emulator/mgba/mgba-emulator.tsx';
@@ -481,23 +482,26 @@ describe('<VirtualControls />', () => {
     ])(
       'switches the active local-link player from %s -> %s',
       async (activePlayer, displayedPlayer, nextPlayer) => {
-        const setLocalLinkActivePlayerSpy: (player: LinkPlayer) => void =
-          vi.fn();
+        const setLocalLinkActivePlayerSpy: (player: LinkPlayer) => void = vi.fn(
+          () => undefined
+        );
         const { useEmulatorContext: original } = await vi.importActual<
           typeof contextHooks
         >('../../hooks/context.tsx');
+        const useLocalLinkStatusSpy = vi
+          .spyOn(localLinkStatusHooks, 'useLocalLinkStatus')
+          .mockReturnValue({ activePlayer, running: true });
 
         vi.spyOn(contextHooks, 'useEmulatorContext').mockImplementation(() => ({
           ...original(),
           emulator: {
             getCurrentAutoSaveStatePath: () => null,
             getCurrentGameName: () => 'some_rom.gba',
-            getLocalLinkStatus: () => ({ activePlayer, running: true }),
             setLocalLinkActivePlayer: setLocalLinkActivePlayerSpy
           } as GBAEmulator
         }));
 
-        renderWithContext(<VirtualControls />);
+        const { rerender } = renderWithContext(<VirtualControls />);
 
         expect(
           screen.getByLabelText('Toggle Local-link-player')
@@ -510,6 +514,15 @@ describe('<VirtualControls />', () => {
         expect(setLocalLinkActivePlayerSpy).toHaveBeenCalledExactlyOnceWith(
           nextPlayer
         );
+        useLocalLinkStatusSpy.mockReturnValue({
+          activePlayer: nextPlayer,
+          running: true
+        });
+        rerender(<VirtualControls />);
+
+        expect(
+          screen.getByLabelText('Toggle Local-link-player')
+        ).toHaveTextContent(`P${nextPlayer}`);
       }
     );
   });

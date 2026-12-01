@@ -1,7 +1,7 @@
 import { useMediaQuery } from '@mui/material';
 import { useTheme, styled } from '@mui/material/styles';
 import { useLocalStorage } from '@uidotdev/usehooks';
-import { useCallback, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { IconContext } from 'react-icons';
 import {
   AiOutlineBackward,
@@ -163,18 +163,15 @@ export const ControlPanel = () => {
   // take auto save state when page is hidden (best effort)
   useUnloadEmulator();
 
-  const refSetLayout = useCallback(
-    (node: Rnd | null) => {
-      if (!initialBounds?.controlPanel && node)
-        setInitialBound(
-          'controlPanel',
-          node.resizableElement.current?.getBoundingClientRect()
-        );
+  const refSetLayout = (node: Rnd | null) => {
+    if (!initialBounds?.controlPanel && node)
+      setInitialBound(
+        'controlPanel',
+        node.resizableElement.current?.getBoundingClientRect()
+      );
 
-      rndRef.current = node;
-    },
-    [initialBounds?.controlPanel, setInitialBound]
-  );
+    rndRef.current = node;
+  };
 
   const screenLayout = getLayout('screen');
   const controlPanelLayout = getLayout('controlPanel');

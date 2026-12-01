@@ -14,7 +14,7 @@ import {
   type CheckboxProps
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { useId, useCallback, useState } from 'react';
+import { useId, useState } from 'react';
 import {
   Controller,
   useFieldArray,
@@ -192,12 +192,9 @@ export const UploadFilesModal = () => {
     files.find((file) => emulator?.isFileExtensionOfType(file.name, 'rom'))
       ?.name;
 
-  const onDrop = useCallback(
-    (acceptedFiles: File[]) => {
-      setValue('files', acceptedFiles, { shouldValidate: true });
-    },
-    [setValue]
-  );
+  const onDrop = (acceptedFiles: File[]) => {
+    setValue('files', acceptedFiles, { shouldValidate: true });
+  };
 
   const onSubmit: SubmitHandler<InputProps> = async ({
     files,

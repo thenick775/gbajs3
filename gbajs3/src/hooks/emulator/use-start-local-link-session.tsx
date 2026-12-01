@@ -1,7 +1,7 @@
 import { useLocalStorage } from '@uidotdev/usehooks';
-import { useCallback } from 'react';
 
 import { useAddCallbacks } from './use-add-callbacks.tsx';
+import { notifyLocalLinkStatusChanged } from './use-local-link-status.tsx';
 import {
   emulatorFFMultiplierLocalStorageKey,
   emulatorKeyBindingsLocalStorageKey,
@@ -62,73 +62,63 @@ export const useStartLocalLinkSession = () => {
   );
   const { addCallbacks } = useAddCallbacks();
 
-  const startLocalLinkSession = useCallback(
-    (formData: LocalLinkSessionOptions) => {
-      const player1RomPath = `${emulator?.filePaths().gamePath}/${formData.player1.rom}`;
-      const player2RomPath = `${emulator?.filePaths().gamePath}/${formData.player2.rom}`;
-      const player1SavePath = formData.player1.save
-        ? `${emulator?.filePaths().savePath}/${formData.player1.save}`
-        : undefined;
-      const player2SavePath = formData.player2.save
-        ? `${emulator?.filePaths().savePath}/${formData.player2.save}`
-        : undefined;
+  const startLocalLinkSession = (formData: LocalLinkSessionOptions) => {
+    const player1RomPath = `${emulator?.filePaths().gamePath}/${formData.player1.rom}`;
+    const player2RomPath = `${emulator?.filePaths().gamePath}/${formData.player2.rom}`;
+    const player1SavePath = formData.player1.save
+      ? `${emulator?.filePaths().savePath}/${formData.player1.save}`
+      : undefined;
+    const player2SavePath = formData.player2.save
+      ? `${emulator?.filePaths().savePath}/${formData.player2.save}`
+      : undefined;
 
-      emulator?.setVolume(currentEmulatorVolume);
-      emulator?.setFastForwardMultiplier(fastForwardMultiplier);
-      emulator?.setCoreSettings({
-        audioSampleRate: emulatorSettings.audioSampleRate,
-        audioBufferSize: emulatorSettings.audioBufferSize,
-        baseFpsTarget: emulatorSettings.baseFpsTarget,
-        rewindBufferCapacity: emulatorSettings.rewindBufferCapacity,
-        rewindBufferInterval: emulatorSettings.rewindBufferInterval,
-        showFpsCounter: emulatorSettings.showFpsCounter
-      });
+    emulator?.setVolume(currentEmulatorVolume);
+    emulator?.setFastForwardMultiplier(fastForwardMultiplier);
+    emulator?.setCoreSettings({
+      audioSampleRate: emulatorSettings.audioSampleRate,
+      audioBufferSize: emulatorSettings.audioBufferSize,
+      baseFpsTarget: emulatorSettings.baseFpsTarget,
+      rewindBufferCapacity: emulatorSettings.rewindBufferCapacity,
+      rewindBufferInterval: emulatorSettings.rewindBufferInterval,
+      showFpsCounter: emulatorSettings.showFpsCounter
+    });
 
-      const isSuccessfulRun = emulator?.startLocalLinkSession({
-        player1: {
-          romPath: player1RomPath,
-          savePath: player1SavePath
-        },
-        player2: {
-          romPath: player2RomPath,
-          savePath: player2SavePath
-        }
-      });
-
-      setIsRunning(!!isSuccessfulRun);
-
-      if (isSuccessfulRun) {
-        if (currentKeyBindings) emulator?.remapKeyBindings(currentKeyBindings);
-
-        addCallbacks({
-          saveFileSystemOnInGameSave:
-            emulatorSettings.saveFileSystemOnInGameSave,
-          fileSystemNotificationsEnabled:
-            emulatorSettings.fileSystemNotificationsEnabled,
-          autoSaveStateLoadNotificationEnabled:
-            emulatorSettings.autoSaveStateLoadNotificationEnabled,
-          autoSaveStateCaptureNotificationEnabled:
-            emulatorSettings.autoSaveStateCaptureNotificationEnabled
-        });
-
-        emulator?.setCoreSettings({
-          allowOpposingDirections: emulatorSettings.allowOpposingDirections,
-          frameSkip: emulatorSettings.frameSkip
-        });
+    const isSuccessfulRun = emulator?.startLocalLinkSession({
+      player1: {
+        romPath: player1RomPath,
+        savePath: player1SavePath
+      },
+      player2: {
+        romPath: player2RomPath,
+        savePath: player2SavePath
       }
+    });
 
-      return !!isSuccessfulRun;
-    },
-    [
-      addCallbacks,
-      currentEmulatorVolume,
-      currentKeyBindings,
-      emulator,
-      emulatorSettings,
-      fastForwardMultiplier,
-      setIsRunning
-    ]
-  );
+    setIsRunning(!!isSuccessfulRun);
+
+    if (isSuccessfulRun) {
+      if (emulator) notifyLocalLinkStatusChanged();
+
+      if (currentKeyBindings) emulator?.remapKeyBindings(currentKeyBindings);
+
+      addCallbacks({
+        saveFileSystemOnInGameSave: emulatorSettings.saveFileSystemOnInGameSave,
+        fileSystemNotificationsEnabled:
+          emulatorSettings.fileSystemNotificationsEnabled,
+        autoSaveStateLoadNotificationEnabled:
+          emulatorSettings.autoSaveStateLoadNotificationEnabled,
+        autoSaveStateCaptureNotificationEnabled:
+          emulatorSettings.autoSaveStateCaptureNotificationEnabled
+      });
+
+      emulator?.setCoreSettings({
+        allowOpposingDirections: emulatorSettings.allowOpposingDirections,
+        frameSkip: emulatorSettings.frameSkip
+      });
+    }
+
+    return !!isSuccessfulRun;
+  };
 
   return startLocalLinkSession;
 };

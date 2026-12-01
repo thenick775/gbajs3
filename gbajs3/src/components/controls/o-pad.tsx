@@ -1,11 +1,5 @@
 import { styled } from '@mui/material/styles';
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type PointerEvent
-} from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import Draggable from 'react-draggable';
 
 import {
@@ -180,11 +174,11 @@ export const OPad = ({ initialPosition }: OPadProps) => {
     });
   }, [isKeyDown, emulator]);
 
-  const pressEmulatorArrow = useCallback((keyId: string, pointerId: number) => {
+  const pressEmulatorArrow = (keyId: string, pointerId: number) => {
     setIsKeyDown((prevState) => ({ ...prevState, [keyId]: pointerId }));
-  }, []);
+  };
 
-  const unpressEmulatorArrow = useCallback((pointerId: number) => {
+  const unpressEmulatorArrow = (pointerId: number) => {
     setIsKeyDown((prevState) =>
       Object.fromEntries(
         Object.entries(prevState).map(([key, value]) => [
@@ -193,66 +187,60 @@ export const OPad = ({ initialPosition }: OPadProps) => {
         ])
       )
     );
-  }, []);
+  };
 
-  const handlePointerMove = useCallback(
-    (event: PointerEvent<HTMLDivElement>) => {
-      if (!containerDragRef.current || !knobDragRef.current) return;
-      // get bounding rects
-      const parentRect = containerDragRef.current.getBoundingClientRect();
-      const childRect = knobDragRef.current.getBoundingClientRect();
-      // convert from page coordinates to element coordinates,
-      // additionally, restrict to parent bounds
-      const x = Math.max(
-        -parentRect.width / 2 + childRect.width / 2,
-        Math.min(
-          event.clientX - parentRect.left - parentRect.width / 2,
-          parentRect.width / 2 - childRect.width / 2
-        )
-      );
-      const y = Math.max(
-        -parentRect.height / 2 + childRect.height / 2,
-        Math.min(
-          event.clientY - parentRect.top - parentRect.height / 2,
-          parentRect.height / 2 - childRect.height / 2
-        )
-      );
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (!containerDragRef.current || !knobDragRef.current) return;
+    // get bounding rects
+    const parentRect = containerDragRef.current.getBoundingClientRect();
+    const childRect = knobDragRef.current.getBoundingClientRect();
+    // convert from page coordinates to element coordinates,
+    // additionally, restrict to parent bounds
+    const x = Math.max(
+      -parentRect.width / 2 + childRect.width / 2,
+      Math.min(
+        event.clientX - parentRect.left - parentRect.width / 2,
+        parentRect.width / 2 - childRect.width / 2
+      )
+    );
+    const y = Math.max(
+      -parentRect.height / 2 + childRect.height / 2,
+      Math.min(
+        event.clientY - parentRect.top - parentRect.height / 2,
+        parentRect.height / 2 - childRect.height / 2
+      )
+    );
 
-      if (!areItemsDraggable) {
-        setPosition({ x, y });
-      }
+    if (!areItemsDraggable) {
+      setPosition({ x, y });
+    }
 
-      const keyId = getKeyId({ x, y });
+    const keyId = getKeyId({ x, y });
 
-      if (keyId && !isKeyDown[keyId]) {
-        unpressEmulatorArrow(event.pointerId);
-        pressEmulatorArrow(keyId, event.pointerId);
-      }
-    },
-    [areItemsDraggable, isKeyDown, pressEmulatorArrow, unpressEmulatorArrow]
-  );
+    if (keyId && !isKeyDown[keyId]) {
+      unpressEmulatorArrow(event.pointerId);
+      pressEmulatorArrow(keyId, event.pointerId);
+    }
+  };
 
-  const handlePointerDown = useCallback(
-    (event: PointerEvent<HTMLDivElement>) => {
-      setIsControlled(false);
-      if (!containerDragRef.current) return;
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    setIsControlled(false);
+    if (!containerDragRef.current) return;
 
-      // Get the parent's position on the screen
-      const parentRect = containerDragRef.current.getBoundingClientRect();
-      // Calculate the relative position of the pointer event within the parent element
-      const x = event.clientX - parentRect.left - parentRect.width / 2;
-      const y = event.clientY - parentRect.top - parentRect.width / 2;
+    // Get the parent's position on the screen
+    const parentRect = containerDragRef.current.getBoundingClientRect();
+    // Calculate the relative position of the pointer event within the parent element
+    const x = event.clientX - parentRect.left - parentRect.width / 2;
+    const y = event.clientY - parentRect.top - parentRect.width / 2;
 
-      if (!areItemsDraggable) {
-        setPosition({ x, y });
-      }
+    if (!areItemsDraggable) {
+      setPosition({ x, y });
+    }
 
-      const keyId = getKeyId({ x, y });
+    const keyId = getKeyId({ x, y });
 
-      if (keyId) pressEmulatorArrow(keyId, event.pointerId);
-    },
-    [areItemsDraggable, pressEmulatorArrow]
-  );
+    if (keyId) pressEmulatorArrow(keyId, event.pointerId);
+  };
 
   const resetPosition = (event: PointerEvent<HTMLDivElement>) => {
     setIsControlled(true);

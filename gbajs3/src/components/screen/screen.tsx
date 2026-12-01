@@ -1,6 +1,6 @@
 import { useMediaQuery } from '@mui/material';
 import { useTheme, styled } from '@mui/material/styles';
-import { useCallback, useRef } from 'react';
+import { useRef } from 'react';
 import { Rnd, type Props as RndProps } from 'react-rnd';
 import { BeatLoader } from 'react-spinners';
 
@@ -111,30 +111,24 @@ export const Screen = () => {
 
   const screenLayout = getLayout('screen');
 
-  const refUpdateDefaultPosition = useCallback(
-    (node: Rnd | null) => {
-      if (!screenLayout?.size) {
-        node?.resizableElement.current?.style.removeProperty('width');
-        node?.resizableElement.current?.style.removeProperty('height');
-      }
+  const refUpdateDefaultPosition = (node: Rnd | null) => {
+    if (!screenLayout?.size) {
+      node?.resizableElement.current?.style.removeProperty('width');
+      node?.resizableElement.current?.style.removeProperty('height');
+    }
 
-      if (!initialBounds?.screen && node)
-        setInitialBound(
-          'screen',
-          node.resizableElement.current?.getBoundingClientRect()
-        );
+    if (!initialBounds?.screen && node)
+      setInitialBound(
+        'screen',
+        node.resizableElement.current?.getBoundingClientRect()
+      );
 
-      rndRef.current = node;
-    },
-    [initialBounds?.screen, setInitialBound, screenLayout?.size]
-  );
+    rndRef.current = node;
+  };
 
-  const refSetCanvas = useCallback(
-    (node: HTMLCanvasElement | null) => {
-      setCanvas(node);
-    },
-    [setCanvas]
-  );
+  const refSetCanvas = (node: HTMLCanvasElement | null) => {
+    setCanvas(node);
+  };
 
   const viewportWidth = document.documentElement.clientWidth;
   const viewportHeight = document.documentElement.clientHeight;
