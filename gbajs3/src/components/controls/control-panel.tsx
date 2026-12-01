@@ -164,13 +164,13 @@ export const ControlPanel = () => {
   useUnloadEmulator();
 
   const refSetLayout = (node: Rnd | null) => {
-      if (!initialBounds?.controlPanel && node)
-        setInitialBound(
-          'controlPanel',
-          node.resizableElement.current?.getBoundingClientRect()
-        );
+    if (!initialBounds?.controlPanel && node)
+      setInitialBound(
+        'controlPanel',
+        node.resizableElement.current?.getBoundingClientRect()
+      );
 
-      rndRef.current = node;
+    rndRef.current = node;
   };
 
   const screenLayout = getLayout('screen');

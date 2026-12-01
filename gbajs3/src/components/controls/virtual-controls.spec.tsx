@@ -556,9 +556,7 @@ describe('<VirtualControls />', () => {
         screen.getByLabelText('Toggle Local-link-player')
       ).toHaveTextContent('P2');
 
-      await userEvent.click(
-        screen.getByLabelText('Toggle Local-link-player')
-      );
+      await userEvent.click(screen.getByLabelText('Toggle Local-link-player'));
 
       expect(setLocalLinkActivePlayerSpy).toHaveBeenCalledExactlyOnceWith(1);
     });

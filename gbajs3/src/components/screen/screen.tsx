@@ -112,22 +112,22 @@ export const Screen = () => {
   const screenLayout = getLayout('screen');
 
   const refUpdateDefaultPosition = (node: Rnd | null) => {
-      if (!screenLayout?.size) {
-        node?.resizableElement.current?.style.removeProperty('width');
-        node?.resizableElement.current?.style.removeProperty('height');
-      }
+    if (!screenLayout?.size) {
+      node?.resizableElement.current?.style.removeProperty('width');
+      node?.resizableElement.current?.style.removeProperty('height');
+    }
 
-      if (!initialBounds?.screen && node)
-        setInitialBound(
-          'screen',
-          node.resizableElement.current?.getBoundingClientRect()
-        );
+    if (!initialBounds?.screen && node)
+      setInitialBound(
+        'screen',
+        node.resizableElement.current?.getBoundingClientRect()
+      );
 
-      rndRef.current = node;
+    rndRef.current = node;
   };
 
   const refSetCanvas = (node: HTMLCanvasElement | null) => {
-      setCanvas(node);
+    setCanvas(node);
   };
 
   const viewportWidth = document.documentElement.clientWidth;

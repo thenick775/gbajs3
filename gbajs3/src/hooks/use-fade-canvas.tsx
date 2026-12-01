@@ -96,19 +96,22 @@ export const useFadeCanvas = () => {
     }
   };
 
-  const startFade = (canvas: HTMLCanvasElement | null, screenshot: Blob | null) => {
-      cancelFade();
+  const startFade = (
+    canvas: HTMLCanvasElement | null,
+    screenshot: Blob | null
+  ) => {
+    cancelFade();
 
-      if (!canvas || !screenshot) return;
+    if (!canvas || !screenshot) return;
 
-      copyCanvasRef.current = startFadeAnimation(
-        canvas,
-        screenshot,
-        intervalRef,
-        cancelFade
-      );
+    copyCanvasRef.current = startFadeAnimation(
+      canvas,
+      screenshot,
+      intervalRef,
+      cancelFade
+    );
 
-      return cancelFade;
+    return cancelFade;
   };
 
   return { startFade, cancelFade };

@@ -39,11 +39,11 @@ export const notifyLocalLinkStatusChanged = (emulator: GBAEmulator) => {
 export const useLocalLinkStatus = () => {
   const { emulator } = useEmulatorContext();
   const subscribe = (listener: () => void) => {
-      if (!emulator) return () => undefined;
+    if (!emulator) return () => undefined;
 
-      const store = getStore(emulator);
-      store.listeners.add(listener);
-      return () => store.listeners.delete(listener);
+    const store = getStore(emulator);
+    store.listeners.add(listener);
+    return () => store.listeners.delete(listener);
   };
   return useSyncExternalStore(subscribe, () =>
     emulator ? getStore(emulator).snapshot : undefined

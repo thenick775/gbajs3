@@ -193,7 +193,7 @@ export const UploadFilesModal = () => {
       ?.name;
 
   const onDrop = (acceptedFiles: File[]) => {
-      setValue('files', acceptedFiles, { shouldValidate: true });
+    setValue('files', acceptedFiles, { shouldValidate: true });
   };
 
   const onSubmit: SubmitHandler<InputProps> = async ({

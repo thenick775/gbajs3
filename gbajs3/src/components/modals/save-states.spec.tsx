@@ -13,6 +13,22 @@ import { saveStateSlotsLocalStorageKey } from '../controls/consts.tsx';
 
 import type { GBAEmulator } from '../../emulator/mgba/mgba-emulator.tsx';
 
+const createStat = (mtime: number) => ({
+  dev: 0,
+  ino: 0,
+  mode: 0,
+  nlink: 0,
+  uid: 0,
+  gid: 0,
+  rdev: 0,
+  size: 0,
+  blksize: 0,
+  blocks: 0,
+  atime: new Date(mtime),
+  mtime: new Date(mtime),
+  ctime: new Date(mtime)
+});
+
 describe('<SaveStatesModal />', () => {
   it('renders if emulator is null', () => {
     renderWithContext(<SaveStatesModal />);
@@ -61,6 +77,7 @@ describe('<SaveStatesModal />', () => {
     const getSaveStateSpy: (saveStateName: string) => Uint8Array = vi.fn(
       () => new Uint8Array()
     );
+    const getStat: GBAEmulator['getStat'] = () => createStat(1);
 
     const { useEmulatorContext: original } = await vi.importActual<
       typeof contextHooks
@@ -77,8 +94,8 @@ describe('<SaveStatesModal />', () => {
           data: new Uint8Array([1, 2, 3])
         }),
         getCurrentAutoSaveStatePath: () => 'rom0_auto.ss',
-        getStat: () => ({ mtime: { getTime: () => 1 } })
-      } as unknown as GBAEmulator
+        getStat
+      } as GBAEmulator
     }));
 
     renderWithContext(<SaveStatesModal />);
@@ -96,6 +113,12 @@ describe('<SaveStatesModal />', () => {
       state: null as { autoSaveStateName: string; data: Uint8Array } | null,
       modifiedTime: null as number | null
     };
+    const getStat: GBAEmulator['getStat'] = () => {
+      if (autoSave.modifiedTime === null)
+        throw new Error('File does not exist');
+
+      return createStat(autoSave.modifiedTime);
+    };
     const { useEmulatorContext: original } = await vi.importActual<
       typeof contextHooks
     >('../../hooks/context.tsx');
@@ -106,13 +129,8 @@ describe('<SaveStatesModal />', () => {
         getAutoSaveState: () => autoSave.state,
         getCurrentAutoSaveStatePath: () => autoSave.state?.autoSaveStateName,
         getCurrentGameName: () => undefined,
-        getStat: () => {
-          if (autoSave.modifiedTime === null)
-            throw new Error('File does not exist');
-
-          return { mtime: { getTime: () => autoSave.modifiedTime } };
-        }
-      } as unknown as GBAEmulator
+        getStat
+      } as GBAEmulator
     }));
 
     const { result } = renderHookWithContext(() => useFileStat());
@@ -456,6 +474,7 @@ describe('<SaveStatesModal />', () => {
   });
 
   it('opens and closes auto save state preview', async () => {
+    const getStat: GBAEmulator['getStat'] = () => createStat(1);
     const { useEmulatorContext: original } = await vi.importActual<
       typeof contextHooks
     >('../../hooks/context.tsx');
@@ -470,8 +489,8 @@ describe('<SaveStatesModal />', () => {
           data: new Uint8Array([1, 2, 3])
         }),
         getCurrentAutoSaveStatePath: () => 'rom0_auto.ss',
-        getStat: () => ({ mtime: { getTime: () => 1 } })
-      } as unknown as GBAEmulator
+        getStat
+      } as GBAEmulator
     }));
 
     renderWithContext(<SaveStatesModal />);

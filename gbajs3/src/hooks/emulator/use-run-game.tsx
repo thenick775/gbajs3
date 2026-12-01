@@ -66,73 +66,71 @@ export const useRunGame = () => {
   const { addCallbacks } = useAddCallbacks();
 
   const run = (romName: string) => {
-      const romPath = `${emulator?.filePaths().gamePath}/${romName}`;
-      const saveOverridePath = emulatorSettings.saveFileName
-        ? `${emulator?.filePaths().savePath}/${emulatorSettings.saveFileName}`
-        : undefined;
-      const isSuccessfulRun = emulator?.run(romPath, saveOverridePath);
-      setIsRunning(!!isSuccessfulRun);
+    const romPath = `${emulator?.filePaths().gamePath}/${romName}`;
+    const saveOverridePath = emulatorSettings.saveFileName
+      ? `${emulator?.filePaths().savePath}/${emulatorSettings.saveFileName}`
+      : undefined;
+    const isSuccessfulRun = emulator?.run(romPath, saveOverridePath);
+    setIsRunning(!!isSuccessfulRun);
 
-      if (isSuccessfulRun) {
-        setStoredGameName(romName);
-        setGameLibrary((library) => ({
-          ...library,
-          [romName]: {
-            favorite: library[romName]?.favorite ?? false,
-            lastPlayed: Date.now()
-          }
-        }));
-        emulator?.setVolume(currentEmulatorVolume);
+    if (isSuccessfulRun) {
+      setStoredGameName(romName);
+      setGameLibrary((library) => ({
+        ...library,
+        [romName]: {
+          favorite: library[romName]?.favorite ?? false,
+          lastPlayed: Date.now()
+        }
+      }));
+      emulator?.setVolume(currentEmulatorVolume);
 
-        if (currentKeyBindings) emulator?.remapKeyBindings(currentKeyBindings);
+      if (currentKeyBindings) emulator?.remapKeyBindings(currentKeyBindings);
 
-        if (
-          (fastForwardMultiplier > 1 || fastForwardMultiplier < -1) &&
-          !emulator?.isFastForwardEnabled() &&
-          !emulator?.isSlowdownEnabled()
-        )
-          emulator?.setFastForwardMultiplier(fastForwardMultiplier);
+      if (
+        (fastForwardMultiplier > 1 || fastForwardMultiplier < -1) &&
+        !emulator?.isFastForwardEnabled() &&
+        !emulator?.isSlowdownEnabled()
+      )
+        emulator?.setFastForwardMultiplier(fastForwardMultiplier);
 
-        addCallbacks({
-          saveFileSystemOnInGameSave:
-            emulatorSettings.saveFileSystemOnInGameSave,
-          fileSystemNotificationsEnabled:
-            emulatorSettings.fileSystemNotificationsEnabled,
-          autoSaveStateLoadNotificationEnabled:
-            emulatorSettings.autoSaveStateLoadNotificationEnabled,
-          autoSaveStateCaptureNotificationEnabled:
-            emulatorSettings.autoSaveStateCaptureNotificationEnabled
-        });
+      addCallbacks({
+        saveFileSystemOnInGameSave: emulatorSettings.saveFileSystemOnInGameSave,
+        fileSystemNotificationsEnabled:
+          emulatorSettings.fileSystemNotificationsEnabled,
+        autoSaveStateLoadNotificationEnabled:
+          emulatorSettings.autoSaveStateLoadNotificationEnabled,
+        autoSaveStateCaptureNotificationEnabled:
+          emulatorSettings.autoSaveStateCaptureNotificationEnabled
+      });
 
-        emulator?.setCoreSettings({
-          allowOpposingDirections: emulatorSettings.allowOpposingDirections,
-          rewindBufferCapacity: emulatorSettings.rewindBufferCapacity,
-          rewindBufferInterval: emulatorSettings.rewindBufferInterval,
-          frameSkip: emulatorSettings.frameSkip,
-          baseFpsTarget: emulatorSettings.baseFpsTarget,
-          audioSampleRate: emulatorSettings.audioSampleRate,
-          audioBufferSize: emulatorSettings.audioBufferSize,
-          timestepSync: emulatorSettings.timestepSync,
-          videoSync: emulatorSettings.videoSync,
-          audioSync: emulatorSettings.audioSync,
-          threadedVideo: emulatorSettings.threadedVideo,
-          rewindEnable: emulatorSettings.rewindEnable,
-          showFpsCounter: emulatorSettings.showFpsCounter,
-          autoSaveStateTimerIntervalSeconds:
-            emulatorSettings.autoSaveStateTimerIntervalSeconds,
-          autoSaveStateEnable: emulatorSettings.autoSaveStateEnable,
-          restoreAutoSaveStateOnLoad:
-            emulatorSettings.restoreAutoSaveStateOnLoad,
-          highResolutionScale: emulatorSettings.highResolutionScale
-        });
+      emulator?.setCoreSettings({
+        allowOpposingDirections: emulatorSettings.allowOpposingDirections,
+        rewindBufferCapacity: emulatorSettings.rewindBufferCapacity,
+        rewindBufferInterval: emulatorSettings.rewindBufferInterval,
+        frameSkip: emulatorSettings.frameSkip,
+        baseFpsTarget: emulatorSettings.baseFpsTarget,
+        audioSampleRate: emulatorSettings.audioSampleRate,
+        audioBufferSize: emulatorSettings.audioBufferSize,
+        timestepSync: emulatorSettings.timestepSync,
+        videoSync: emulatorSettings.videoSync,
+        audioSync: emulatorSettings.audioSync,
+        threadedVideo: emulatorSettings.threadedVideo,
+        rewindEnable: emulatorSettings.rewindEnable,
+        showFpsCounter: emulatorSettings.showFpsCounter,
+        autoSaveStateTimerIntervalSeconds:
+          emulatorSettings.autoSaveStateTimerIntervalSeconds,
+        autoSaveStateEnable: emulatorSettings.autoSaveStateEnable,
+        restoreAutoSaveStateOnLoad: emulatorSettings.restoreAutoSaveStateOnLoad,
+        highResolutionScale: emulatorSettings.highResolutionScale
+      });
 
-        if (emulatorSettings.shader)
-          emulator?.loadShader(
-            `${emulator.filePaths().shaderPath}/${emulatorSettings.shader}`
-          );
-      }
+      if (emulatorSettings.shader)
+        emulator?.loadShader(
+          `${emulator.filePaths().shaderPath}/${emulatorSettings.shader}`
+        );
+    }
 
-      return !!isSuccessfulRun;
+    return !!isSuccessfulRun;
   };
 
   return run;

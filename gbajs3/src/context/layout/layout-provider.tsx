@@ -35,18 +35,18 @@ export const LayoutProvider = ({ children }: LayoutProviderProps) => {
         : 'portrait';
 
   const setLayout = (layoutKey: string, layout: Layout) => {
-      setLayouts((prevState) => {
-        return {
-          ...prevState,
-          [layoutKey]: {
-            ...prevState[layoutKey],
-            [layoutType]: {
-              ...prevState[layoutKey]?.[layoutType],
-              ...layout
-            }
+    setLayouts((prevState) => {
+      return {
+        ...prevState,
+        [layoutKey]: {
+          ...prevState[layoutKey],
+          [layoutType]: {
+            ...prevState[layoutKey]?.[layoutType],
+            ...layout
           }
-        };
-      });
+        }
+      };
+    });
   };
 
   const getLayout = (layoutKey: string) => layouts[layoutKey]?.[layoutType];

@@ -38,9 +38,9 @@ export const ImportExportModal = () => {
   const importFormId = useId();
 
   const onDrop = (acceptedFiles: File[]) => {
-      setImportError(null);
-      reset();
-      setValue('zipFile', acceptedFiles[0], { shouldValidate: true });
+    setImportError(null);
+    reset();
+    setValue('zipFile', acceptedFiles[0], { shouldValidate: true });
   };
 
   const onSubmit: SubmitHandler<InputProps> = async ({ zipFile }) => {

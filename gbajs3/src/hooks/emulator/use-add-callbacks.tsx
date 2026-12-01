@@ -40,44 +40,46 @@ export const useAddCallbacks = () => {
   const fileSystemNotificationsEnabled =
     emulatorSettings?.fileSystemNotificationsEnabled;
 
-  const syncActionIfEnabled = async ({ withToast = true }: SyncActionIfEnabledProps = {}) => {
-      if (saveFileSystemOnCreateUpdateDelete) {
-        await emulator?.fsSync();
-        if (fileSystemNotificationsEnabled && withToast)
-          toast.success('Saved File System', { id: savedFileSystemToastId });
-      }
-      notifyLocalRomsChanged();
+  const syncActionIfEnabled = async ({
+    withToast = true
+  }: SyncActionIfEnabledProps = {}) => {
+    if (saveFileSystemOnCreateUpdateDelete) {
+      await emulator?.fsSync();
+      if (fileSystemNotificationsEnabled && withToast)
+        toast.success('Saved File System', { id: savedFileSystemToastId });
+    }
+    notifyLocalRomsChanged();
   };
 
   const addCallbacks = (options: CoreCallbackOptions) =>
-      emulator?.addCoreCallbacks({
-        saveDataUpdatedCallback: optionalFunc(
-          options.saveFileSystemOnInGameSave,
-          async () => {
-            await emulator.fsSync();
-            if (options.fileSystemNotificationsEnabled)
-              toast.success('Saved File System', {
-                id: savedFileSystemToastId
-              });
-          }
-        ),
-        autoSaveStateLoadedCallback: optionalFunc(
-          options.autoSaveStateLoadNotificationEnabled,
-          () =>
-            toast.success('Auto save state loaded', {
-              id: autoSaveStateLoadedToastId
-            })
-        ),
-        autoSaveStateCapturedCallback: optionalFunc(
-          options.autoSaveStateCaptureNotificationEnabled,
-          () => {
-            toast.success('Auto save state captured', {
-              id: autoSaveStateCapturedToastId
+    emulator?.addCoreCallbacks({
+      saveDataUpdatedCallback: optionalFunc(
+        options.saveFileSystemOnInGameSave,
+        async () => {
+          await emulator.fsSync();
+          if (options.fileSystemNotificationsEnabled)
+            toast.success('Saved File System', {
+              id: savedFileSystemToastId
             });
-            trigger();
-          }
-        )
-      });
+        }
+      ),
+      autoSaveStateLoadedCallback: optionalFunc(
+        options.autoSaveStateLoadNotificationEnabled,
+        () =>
+          toast.success('Auto save state loaded', {
+            id: autoSaveStateLoadedToastId
+          })
+      ),
+      autoSaveStateCapturedCallback: optionalFunc(
+        options.autoSaveStateCaptureNotificationEnabled,
+        () => {
+          toast.success('Auto save state captured', {
+            id: autoSaveStateCapturedToastId
+          });
+          trigger();
+        }
+      )
+    });
 
   return {
     addCallbacks,
