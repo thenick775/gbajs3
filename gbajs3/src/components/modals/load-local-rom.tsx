@@ -1,4 +1,4 @@
-import { IconButton, InputAdornment, TextField } from '@mui/material';
+import { Chip, IconButton, InputAdornment, TextField } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { useLocalStorage } from '@uidotdev/usehooks';
 import { useDeferredValue, useState } from 'react';
@@ -45,28 +45,6 @@ const Views = styled('div')`
 
   &::-webkit-scrollbar {
     display: none;
-  }
-`;
-
-const ViewButton = styled('button')<{ $selected: boolean }>`
-  min-height: 36px;
-  flex: 0 0 auto;
-  padding: 0 12px;
-  color: ${({ theme, $selected }) =>
-    $selected ? theme.pureWhite : theme.modalTextSecondary};
-  background: ${({ theme, $selected }) =>
-    $selected ? theme.gbaThemeBlue : theme.modalSurfaceElevated};
-  border: 1px solid
-    ${({ theme, $selected }) =>
-      $selected ? theme.gbaThemeBlue : theme.modalListBorder};
-  border-radius: 999px;
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 600;
-
-  &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.gbaThemeBlue};
-    outline-offset: 2px;
   }
 `;
 
@@ -264,16 +242,14 @@ export const LoadLocalRomModal = () => {
             />
             <Views aria-label="Game library views">
               {libraryViewLabels.map(([nextView, label]) => (
-                <ViewButton
+                <Chip
+                  label={label}
                   key={nextView}
-                  $selected={view === nextView}
-                  aria-pressed={view === nextView}
+                  variant={view === nextView ? 'filled' : 'outlined'}
                   onClick={() => {
                     setView(nextView);
                   }}
-                >
-                  {label}
-                </ViewButton>
+                />
               ))}
             </Views>
           </Controls>
