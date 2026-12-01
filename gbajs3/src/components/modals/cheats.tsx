@@ -76,12 +76,9 @@ export const CheatsModal = () => {
   const cheatsFormId = useId();
   const defaultCheat = { desc: '', code: '', enable: true };
 
-  const [rawCheats, parsedCheats] = (() => {
-    const cheatsFile = emulator?.getCurrentCheatsFile();
-    const rawCheats = new TextDecoder().decode(cheatsFile);
-
-    return [rawCheats, emulator?.parseCheatsString(rawCheats)];
-  })();
+  const cheatsFile = emulator?.getCurrentCheatsFile();
+  const rawCheats = new TextDecoder().decode(cheatsFile);
+  const parsedCheats = emulator?.parseCheatsString(rawCheats);
 
   const {
     register,
