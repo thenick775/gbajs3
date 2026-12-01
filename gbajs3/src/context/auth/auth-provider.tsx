@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { jwtDecode } from 'jwt-decode';
-import { useCallback, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 import { AuthContext } from './auth-context.tsx';
 import {
@@ -24,16 +24,11 @@ const isTokenAuthenticated = (accessToken?: string | null) => {
 export const AuthProvider = ({ children }: AuthProviderProps) => {
   const queryClient = useQueryClient();
 
-  const setLoginToken = useCallback(
-    (token: string) =>
-      queryClient.setQueryData([refreshAccessTokenQueryKey], token),
-    [queryClient]
-  );
+  const setLoginToken = (token: string) =>
+    queryClient.setQueryData([refreshAccessTokenQueryKey], token);
 
-  const logout = useCallback(
-    () => queryClient.setQueryData([refreshAccessTokenQueryKey], null),
-    [queryClient]
-  );
+  const logout = () =>
+    queryClient.setQueryData([refreshAccessTokenQueryKey], null);
 
   const { data: accessToken } = useRefreshAccessToken({
     retry: 0,
@@ -58,10 +53,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     }
   });
 
-  const isAuthenticated = useCallback(
-    () => isTokenAuthenticated(accessToken),
-    [accessToken]
-  );
+  const isAuthenticated = () => isTokenAuthenticated(accessToken);
 
   return (
     <AuthContext.Provider

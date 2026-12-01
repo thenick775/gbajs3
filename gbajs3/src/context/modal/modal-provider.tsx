@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import {
   ModalContext,
@@ -19,18 +19,18 @@ export const ModalProvider = ({ children }: ModalProviderProps) => {
   );
   const [isModalOpen, setIsModalOpen] = useState(!!modal);
 
-  const openModal = useCallback((nextModal: ModalInput) => {
+  const openModal = (nextModal: ModalInput) => {
     setModal(nextModal);
     setIsModalOpen(true);
-  }, []);
+  };
 
-  const closeModal = useCallback(() => {
+  const closeModal = () => {
     setIsModalOpen(false);
-  }, []);
+  };
 
-  const clearModal = useCallback(() => {
+  const clearModal = () => {
     setModal(null);
-  }, []);
+  };
 
   return (
     <ModalContext.Provider

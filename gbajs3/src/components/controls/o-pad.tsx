@@ -1,6 +1,5 @@
 import { styled } from '@mui/material/styles';
 import {
-  useCallback,
   useEffect,
   useRef,
   useState,
@@ -180,11 +179,11 @@ export const OPad = ({ initialPosition }: OPadProps) => {
     });
   }, [isKeyDown, emulator]);
 
-  const pressEmulatorArrow = useCallback((keyId: string, pointerId: number) => {
+  const pressEmulatorArrow = (keyId: string, pointerId: number) => {
     setIsKeyDown((prevState) => ({ ...prevState, [keyId]: pointerId }));
-  }, []);
+  };
 
-  const unpressEmulatorArrow = useCallback((pointerId: number) => {
+  const unpressEmulatorArrow = (pointerId: number) => {
     setIsKeyDown((prevState) =>
       Object.fromEntries(
         Object.entries(prevState).map(([key, value]) => [
@@ -193,10 +192,9 @@ export const OPad = ({ initialPosition }: OPadProps) => {
         ])
       )
     );
-  }, []);
+  };
 
-  const handlePointerMove = useCallback(
-    (event: PointerEvent<HTMLDivElement>) => {
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
       if (!containerDragRef.current || !knobDragRef.current) return;
       // get bounding rects
       const parentRect = containerDragRef.current.getBoundingClientRect();
@@ -228,12 +226,9 @@ export const OPad = ({ initialPosition }: OPadProps) => {
         unpressEmulatorArrow(event.pointerId);
         pressEmulatorArrow(keyId, event.pointerId);
       }
-    },
-    [areItemsDraggable, isKeyDown, pressEmulatorArrow, unpressEmulatorArrow]
-  );
+  };
 
-  const handlePointerDown = useCallback(
-    (event: PointerEvent<HTMLDivElement>) => {
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
       setIsControlled(false);
       if (!containerDragRef.current) return;
 
@@ -250,9 +245,7 @@ export const OPad = ({ initialPosition }: OPadProps) => {
       const keyId = getKeyId({ x, y });
 
       if (keyId) pressEmulatorArrow(keyId, event.pointerId);
-    },
-    [areItemsDraggable, pressEmulatorArrow]
-  );
+  };
 
   const resetPosition = (event: PointerEvent<HTMLDivElement>) => {
     setIsControlled(true);

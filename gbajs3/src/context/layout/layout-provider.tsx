@@ -1,7 +1,7 @@
 import { useMediaQuery } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { useLocalStorage, useOrientation } from '@uidotdev/usehooks';
-import { useCallback, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 import { LayoutContext } from './layout-context.tsx';
 
@@ -23,9 +23,9 @@ export const LayoutProvider = ({ children }: LayoutProviderProps) => {
   const isMobileLandscape = useMediaQuery(theme.isMobileLandscape);
   const orientation = useOrientation();
 
-  const clearLayouts = useCallback(() => {
+  const clearLayouts = () => {
     setLayouts({});
-  }, [setLayouts]);
+  };
 
   const layoutType =
     isLargerThanPhone && !isMobileLandscape
@@ -34,8 +34,7 @@ export const LayoutProvider = ({ children }: LayoutProviderProps) => {
         ? 'landscape'
         : 'portrait';
 
-  const setLayout = useCallback(
-    (layoutKey: string, layout: Layout) => {
+  const setLayout = (layoutKey: string, layout: Layout) => {
       setLayouts((prevState) => {
         return {
           ...prevState,
@@ -48,14 +47,9 @@ export const LayoutProvider = ({ children }: LayoutProviderProps) => {
           }
         };
       });
-    },
-    [setLayouts, layoutType]
-  );
+  };
 
-  const getLayout = useCallback(
-    (layoutKey: string) => layouts[layoutKey]?.[layoutType],
-    [layouts, layoutType]
-  );
+  const getLayout = (layoutKey: string) => layouts[layoutKey]?.[layoutType];
 
   return (
     <LayoutContext.Provider

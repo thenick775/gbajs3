@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useEffect } from 'react';
 
 import { useEmulatorContext, useRunningContext } from '../context.tsx';
 import { useFadeCanvas } from '../use-fade-canvas.tsx';
@@ -13,13 +13,13 @@ export const useQuitGame = () => {
     if (isRunning) cancelFade();
   }, [isRunning, cancelFade]);
 
-  const quitGame = useCallback(() => {
+  const quitGame = () => {
     if (isRunning) {
       startFade(canvas, generateScreenshot(emulator));
       emulator?.quitGame();
     }
     setIsRunning(false);
-  }, [canvas, emulator, isRunning, setIsRunning, startFade]);
+  };
 
   return quitGame;
 };

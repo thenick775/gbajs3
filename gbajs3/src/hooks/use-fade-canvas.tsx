@@ -1,4 +1,4 @@
-import { useRef, useCallback, type RefObject } from 'react';
+import { useRef, type RefObject } from 'react';
 
 const drawCountMax = 40;
 const drawIntervalTimeout = 50;
@@ -85,7 +85,7 @@ export const useFadeCanvas = () => {
   const intervalRef = useRef<number | null>(null);
   const copyCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  const cancelFade = useCallback(() => {
+  const cancelFade = () => {
     if (intervalRef.current !== null) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
@@ -94,10 +94,9 @@ export const useFadeCanvas = () => {
       copyCanvasRef.current.remove();
       copyCanvasRef.current = null;
     }
-  }, []);
+  };
 
-  const startFade = useCallback(
-    (canvas: HTMLCanvasElement | null, screenshot: Blob | null) => {
+  const startFade = (canvas: HTMLCanvasElement | null, screenshot: Blob | null) => {
       cancelFade();
 
       if (!canvas || !screenshot) return;
@@ -110,9 +109,7 @@ export const useFadeCanvas = () => {
       );
 
       return cancelFade;
-    },
-    [cancelFade]
-  );
+  };
 
   return { startFade, cancelFade };
 };

@@ -1,5 +1,5 @@
 import { useLocalStorage } from '@uidotdev/usehooks';
-import { useCallback, useId } from 'react';
+import { useId } from 'react';
 import toast from 'react-hot-toast';
 
 import { emulatorSettingsLocalStorageKey } from '../../context/emulator/consts.ts';
@@ -40,25 +40,16 @@ export const useAddCallbacks = () => {
   const fileSystemNotificationsEnabled =
     emulatorSettings?.fileSystemNotificationsEnabled;
 
-  const syncActionIfEnabled = useCallback(
-    async ({ withToast = true }: SyncActionIfEnabledProps = {}) => {
+  const syncActionIfEnabled = async ({ withToast = true }: SyncActionIfEnabledProps = {}) => {
       if (saveFileSystemOnCreateUpdateDelete) {
         await emulator?.fsSync();
         if (fileSystemNotificationsEnabled && withToast)
           toast.success('Saved File System', { id: savedFileSystemToastId });
       }
       notifyLocalRomsChanged();
-    },
-    [
-      saveFileSystemOnCreateUpdateDelete,
-      fileSystemNotificationsEnabled,
-      emulator,
-      savedFileSystemToastId
-    ]
-  );
+  };
 
-  const addCallbacks = useCallback(
-    (options: CoreCallbackOptions) =>
+  const addCallbacks = (options: CoreCallbackOptions) =>
       emulator?.addCoreCallbacks({
         saveDataUpdatedCallback: optionalFunc(
           options.saveFileSystemOnInGameSave,
@@ -86,15 +77,7 @@ export const useAddCallbacks = () => {
             trigger();
           }
         )
-      }),
-    [
-      autoSaveStateCapturedToastId,
-      autoSaveStateLoadedToastId,
-      emulator,
-      savedFileSystemToastId,
-      trigger
-    ]
-  );
+      });
 
   return {
     addCallbacks,

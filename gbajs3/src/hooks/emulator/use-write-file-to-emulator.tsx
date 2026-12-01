@@ -1,4 +1,3 @@
-import { useCallback } from 'react';
 
 import { useEmulatorContext } from '../context.tsx';
 
@@ -7,8 +6,7 @@ import type { FileTypes } from '../../emulator/mgba/mgba-emulator.tsx';
 export const useWriteFileToEmulator = () => {
   const { emulator } = useEmulatorContext();
 
-  const writeFileToEmulator = useCallback(
-    async (file: File, fileType?: keyof FileTypes): Promise<void> => {
+  const writeFileToEmulator = async (file: File, fileType?: keyof FileTypes): Promise<void> => {
       if (!emulator) return;
 
       const name = file.name;
@@ -61,9 +59,7 @@ export const useWriteFileToEmulator = () => {
           emulator.uploadScreenshot(file, resolve);
         });
       }
-    },
-    [emulator]
-  );
+  };
 
   return writeFileToEmulator;
 };

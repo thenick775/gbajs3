@@ -1,5 +1,4 @@
 import { useLocalStorage } from '@uidotdev/usehooks';
-import { useCallback } from 'react';
 
 import { useAddCallbacks } from './use-add-callbacks.tsx';
 import {
@@ -66,8 +65,7 @@ export const useRunGame = () => {
   );
   const { addCallbacks } = useAddCallbacks();
 
-  const run = useCallback(
-    (romName: string) => {
+  const run = (romName: string) => {
       const romPath = `${emulator?.filePaths().gamePath}/${romName}`;
       const saveOverridePath = emulatorSettings.saveFileName
         ? `${emulator?.filePaths().savePath}/${emulatorSettings.saveFileName}`
@@ -135,19 +133,7 @@ export const useRunGame = () => {
       }
 
       return !!isSuccessfulRun;
-    },
-    [
-      addCallbacks,
-      currentEmulatorVolume,
-      currentKeyBindings,
-      emulator,
-      emulatorSettings,
-      fastForwardMultiplier,
-      setIsRunning,
-      setGameLibrary,
-      setStoredGameName
-    ]
-  );
+  };
 
   return run;
 };

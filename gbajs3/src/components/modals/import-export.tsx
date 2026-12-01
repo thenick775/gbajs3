@@ -1,5 +1,5 @@
 import { Button } from '@mui/material';
-import { useCallback, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { Controller, useForm, type SubmitHandler } from 'react-hook-form';
 
 import {
@@ -37,14 +37,11 @@ export const ImportExportModal = () => {
   const [importError, setImportError] = useState<string | null>(null);
   const importFormId = useId();
 
-  const onDrop = useCallback(
-    (acceptedFiles: File[]) => {
+  const onDrop = (acceptedFiles: File[]) => {
       setImportError(null);
       reset();
       setValue('zipFile', acceptedFiles[0], { shouldValidate: true });
-    },
-    [reset, setValue]
-  );
+  };
 
   const onSubmit: SubmitHandler<InputProps> = async ({ zipFile }) => {
     setImportError(null);

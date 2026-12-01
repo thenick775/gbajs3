@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 
 import { useEmulatorContext } from '../context.tsx';
 
@@ -38,16 +38,13 @@ export const notifyLocalLinkStatusChanged = (emulator: GBAEmulator) => {
 
 export const useLocalLinkStatus = () => {
   const { emulator } = useEmulatorContext();
-  const subscribe = useCallback(
-    (listener: () => void) => {
+  const subscribe = (listener: () => void) => {
       if (!emulator) return () => undefined;
 
       const store = getStore(emulator);
       store.listeners.add(listener);
       return () => store.listeners.delete(listener);
-    },
-    [emulator]
-  );
+  };
   return useSyncExternalStore(subscribe, () =>
     emulator ? getStore(emulator).snapshot : undefined
   );
