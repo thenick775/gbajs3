@@ -1,6 +1,4 @@
-import { useMediaQuery } from '@mui/material';
 import { useTheme, styled } from '@mui/material/styles';
-import { useRef } from 'react';
 import { Rnd, type Props as RndProps } from 'react-rnd';
 import { BeatLoader } from 'react-spinners';
 
@@ -11,7 +9,6 @@ import {
   useLayoutContext,
   useResizeContext
 } from '../../hooks/context.tsx';
-import { NavigationMenuWidth } from '../navigation-menu/consts.tsx';
 import { GripperHandle } from '../shared/gripper-handle.tsx';
 
 type ScreenWrapperProps = RndProps & { $areItemsDraggable: boolean };
@@ -36,21 +33,6 @@ const ScreenWrapper = styled(Rnd, {
 })<ScreenWrapperProps>`
   background-color: ${({ theme }) => theme.pureBlack};
   overflow: visible;
-  width: 100dvw;
-  height: calc(100dvw * 2 / 3);
-
-  @media ${({ theme }) => theme.isLargerThanPhone} {
-    width: min(
-      calc(100dvw - ${NavigationMenuWidth + 35}px),
-      calc(85dvh * 3 / 2)
-    );
-    height: 85dvh;
-  }
-
-  @media ${({ theme }) => theme.isMobileLandscape} {
-    width: calc(100dvh * (3 / 2));
-    height: 100dvh;
-  }
 
   &::after {
     content: '';
@@ -86,71 +68,21 @@ const LoadingCoreBadge = styled('div')`
   }
 `;
 
-// overrides rnd styles to fallback to css
-const defaultSize = {
-  width: '',
-  height: ''
-};
-
 export const Screen = () => {
   const theme = useTheme();
-  const isLargerThanPhone = useMediaQuery(theme.isLargerThanPhone, {
-    noSsr: true
-  });
-  const isMobileLandscape = useMediaQuery(theme.isMobileLandscape, {
-    noSsr: true
-  });
   const { emulator, canvas, setCanvas } = useEmulatorContext();
   const { areItemsDraggable } = useDragContext();
   const { areItemsResizable } = useResizeContext();
   const { getLayout, setLayout } = useLayoutContext();
-  const { initialBounds, setInitialBound } = useInitialBoundsContext();
-  const screenWrapperXStart = isLargerThanPhone ? NavigationMenuWidth + 10 : 0;
-  const screenWrapperYStart = isLargerThanPhone && !isMobileLandscape ? 15 : 0;
-  const rndRef = useRef<Rnd | null>(null);
-
+  const { initialBounds } = useInitialBoundsContext();
   const screenLayout = getLayout('screen');
-
-  const refUpdateDefaultPosition = (node: Rnd | null) => {
-    if (!screenLayout?.size) {
-      node?.resizableElement.current?.style.removeProperty('width');
-      node?.resizableElement.current?.style.removeProperty('height');
-    }
-
-    if (!initialBounds?.screen && node)
-      setInitialBound(
-        'screen',
-        node.resizableElement.current?.getBoundingClientRect()
-      );
-
-    rndRef.current = node;
-  };
-
-  const refSetCanvas = (node: HTMLCanvasElement | null) => {
-    setCanvas(node);
-  };
-
-  const viewportWidth = document.documentElement.clientWidth;
-  const viewportHeight = document.documentElement.clientHeight;
-  const mobileLandscapeWidth = viewportHeight * (3 / 2);
-  const position =
-    screenLayout?.position ??
-    (isMobileLandscape
-      ? {
-          x: Math.floor(viewportWidth / 2 - mobileLandscapeWidth / 2),
-          y: 0
-        }
-      : {
-          x: screenWrapperXStart,
-          y: screenWrapperYStart
-        });
-  const size = screenLayout?.size ?? defaultSize;
+  const bounds = initialBounds?.screen;
+  if (!bounds) return null;
 
   return (
     <ScreenWrapper
       data-testid="screen-wrapper"
       disableDragging={!areItemsDraggable}
-      ref={refUpdateDefaultPosition}
       enableResizing={areItemsResizable}
       resizeHandleComponent={{
         topRight: <GripperHandle variation="topRight" />,
@@ -164,24 +96,12 @@ export const Screen = () => {
         bottomLeft: { marginBottom: '15px', marginLeft: '15px' },
         topLeft: { marginTop: '15px', marginLeft: '15px' }
       }}
-      position={position}
-      size={size}
-      onDragStart={() => {
-        if (!screenLayout?.originalBounds)
-          setLayout('screen', {
-            originalBounds:
-              rndRef.current?.resizableElement.current?.getBoundingClientRect()
-          });
-      }}
+      position={screenLayout?.position ?? { x: bounds.x, y: bounds.y }}
+      size={
+        screenLayout?.size ?? { width: bounds.width, height: bounds.height }
+      }
       onDragStop={(_, data) => {
         setLayout('screen', { position: { x: data.x, y: data.y } });
-      }}
-      onResizeStart={() => {
-        if (!screenLayout?.originalBounds)
-          setLayout('screen', {
-            originalBounds:
-              rndRef.current?.resizableElement.current?.getBoundingClientRect()
-          });
       }}
       onResizeStop={(_1, _2, ref, _3, position) => {
         setLayout('screen', {
@@ -193,7 +113,7 @@ export const Screen = () => {
     >
       <RenderCanvas
         data-testid="screen-wrapper:render-canvas"
-        ref={refSetCanvas}
+        ref={setCanvas}
       />
       {!!canvas && !emulator && (
         <LoadingCoreBadge aria-label="Emulator loading">
