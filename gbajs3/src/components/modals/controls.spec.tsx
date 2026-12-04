@@ -95,7 +95,11 @@ describe('<ControlsModal />', () => {
 
   it('resets movable control layouts', async () => {
     const clearLayoutsSpy = vi.fn();
-    const { useLayoutContext: original } = await vi.importActual<
+    const clearInitialBoundsSpy = vi.fn();
+    const {
+      useInitialBoundsContext: originalInitialBounds,
+      useLayoutContext: original
+    } = await vi.importActual<
       typeof contextHooks
     >('../../hooks/context.tsx');
 
@@ -103,6 +107,12 @@ describe('<ControlsModal />', () => {
       ...original(),
       clearLayouts: clearLayoutsSpy
     }));
+    vi.spyOn(contextHooks, 'useInitialBoundsContext').mockImplementation(
+      () => ({
+        ...originalInitialBounds(),
+        clearInitialBounds: clearInitialBoundsSpy
+      })
+    );
 
     renderWithContext(<ControlsModal />);
 
@@ -115,6 +125,7 @@ describe('<ControlsModal />', () => {
     await userEvent.click(resetPositionsButton);
 
     expect(clearLayoutsSpy).toHaveBeenCalledOnce();
+    expect(clearInitialBoundsSpy).not.toHaveBeenCalled();
   });
 
   it('closes modal using the close button', async () => {

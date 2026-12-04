@@ -8,7 +8,6 @@ import { ModalBody } from './modal-body.tsx';
 import { ModalFooter } from './modal-footer.tsx';
 import { ModalHeader } from './modal-header.tsx';
 import {
-  useInitialBoundsContext,
   useLayoutContext,
   useModalContext
 } from '../../hooks/context.tsx';
@@ -74,7 +73,6 @@ const ControlTabs = ({
   setIsSuccessfulSubmit
 }: ControlTabsProps) => {
   const { clearLayouts } = useLayoutContext();
-  const { clearInitialBounds } = useInitialBoundsContext();
   const [value, setValue] = useState(0);
 
   const tabIndexToFormId = (tabIndex: number) => {
@@ -100,11 +98,6 @@ const ControlTabs = ({
     setIsSuccessfulSubmit(true);
   };
 
-  const clearLayoutsAndInitialBounds = () => {
-    clearInitialBounds();
-    clearLayouts();
-  };
-
   return (
     <>
       <TabsWithBorder
@@ -126,7 +119,7 @@ const ControlTabs = ({
         <Button
           id={resetPositionsButtonId}
           sx={{ marginTop: '10px' }}
-          onClick={clearLayoutsAndInitialBounds}
+          onClick={clearLayouts}
         >
           Reset All Positions
         </Button>

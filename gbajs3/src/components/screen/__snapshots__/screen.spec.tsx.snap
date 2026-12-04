@@ -4,24 +4,6 @@ exports[`<Screen /> > renders with default desktop position and size 1`] = `
 .emotion-0 {
   background-color: #000;
   overflow: visible;
-  width: 100dvw;
-  height: calc(100dvw * 2 / 3);
-}
-
-@media only screen and (min-width: 600px) {
-  .emotion-0 {
-    width: min(
-          calc(100dvw - 285px),calc(85dvh * 3 / 2)
-        );
-    height: 85dvh;
-  }
-}
-
-@media only screen and (max-height: 450px) and (max-width: 1000px) and (orientation: landscape) {
-  .emotion-0 {
-    width: calc(100dvh * (3 / 2));
-    height: 100dvh;
-  }
 }
 
 .emotion-0::after {
@@ -76,7 +58,7 @@ exports[`<Screen /> > renders with default desktop position and size 1`] = `
 <div
   class="emotion-0 emotion-1 react-draggable"
   data-testid="screen-wrapper"
-  style="position: absolute; user-select: auto; display: inline-block; top: 0px; left: 0px; cursor: auto; transform: translate(520px, 30px); max-size: 9007200000000000px; box-sizing: border-box; flex-shrink: 0;"
+  style="position: absolute; user-select: auto; width: 739px; height: 652.8px; display: inline-block; top: 0px; left: 0px; cursor: auto; transform: translate(520px, 30px); max-size: 9007200000000000px; box-sizing: border-box; flex-shrink: 0;"
 >
   <canvas
     class="emotion-2 emotion-3"
@@ -108,24 +90,6 @@ exports[`<Screen /> > renders with default mobile position and size 1`] = `
 .emotion-0 {
   background-color: #000;
   overflow: visible;
-  width: 100dvw;
-  height: calc(100dvw * 2 / 3);
-}
-
-@media only screen and (min-width: 600px) {
-  .emotion-0 {
-    width: min(
-          calc(100dvw - 285px),calc(85dvh * 3 / 2)
-        );
-    height: 85dvh;
-  }
-}
-
-@media only screen and (max-height: 450px) and (max-width: 1000px) and (orientation: landscape) {
-  .emotion-0 {
-    width: calc(100dvh * (3 / 2));
-    height: 100dvh;
-  }
 }
 
 .emotion-0::after {
@@ -180,7 +144,7 @@ exports[`<Screen /> > renders with default mobile position and size 1`] = `
 <div
   class="emotion-0 emotion-1 react-draggable"
   data-testid="screen-wrapper"
-  style="position: absolute; user-select: auto; display: inline-block; top: 0px; left: 0px; cursor: auto; transform: translate(0px); max-size: 9007200000000000px; box-sizing: border-box; flex-shrink: 0;"
+  style="position: absolute; user-select: auto; width: 1024px; height: 682.667px; display: inline-block; top: 0px; left: 0px; cursor: auto; transform: translate(0px); max-size: 9007200000000000px; box-sizing: border-box; flex-shrink: 0;"
 >
   <canvas
     class="emotion-2 emotion-3"
