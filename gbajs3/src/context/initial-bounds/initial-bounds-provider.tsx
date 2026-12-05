@@ -1,7 +1,5 @@
 import {
-  useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
   type ReactNode
@@ -48,9 +46,8 @@ const defaultScreen = (layout: LayoutType, width: number, height: number) => {
 export const InitialBoundsProvider = ({
   children
 }: InitialBoundsProviderProps) => {
-  const [initialBoundsByMode, setInitialBoundsByMode] = useState<
-    Partial<Record<LayoutType, InitialBounds>>
-  >();
+  const [initialBoundsByMode, setInitialBoundsByMode] =
+    useState<Partial<Record<LayoutType, InitialBounds>>>();
   const { layoutType } = useLayoutContext();
   const [{ width, height }, setSurface] = useState(readSurface);
   const surfaceRef = useRef({ width, height });
@@ -67,35 +64,26 @@ export const InitialBoundsProvider = ({
       setInitialBoundsByMode(undefined);
     };
     const root = document.getElementById('root');
-    const observer =
-      root && typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(update)
-        : undefined;
-    if (observer && root) observer.observe(root);
-    if (!observer) window.addEventListener('resize', update);
+    if (!root) return;
+
+    const observer = new ResizeObserver(update);
+    observer.observe(root);
     update();
     return () => {
-      observer?.disconnect();
-      if (!observer) window.removeEventListener('resize', update);
+      observer.disconnect();
     };
   }, []);
-  const screen = useMemo(
-    () => defaultScreen(layoutType, width, height),
-    [layoutType, width, height]
-  );
-  const setInitialBound = useCallback(
-    (key: string, bounds?: DOMRect) => {
-      setInitialBoundsByMode((previous) => ({
-        ...previous,
-        [layoutType]: { ...previous?.[layoutType], [key]: bounds }
-      }));
-    },
-    [layoutType]
-  );
+  const screen = defaultScreen(layoutType, width, height);
+  const setInitialBound = (key: string, bounds?: DOMRect) => {
+    setInitialBoundsByMode((previous) => ({
+      ...previous,
+      [layoutType]: { ...previous?.[layoutType], [key]: bounds }
+    }));
+  };
 
-  const clearInitialBounds = useCallback(() => {
+  const clearInitialBounds = () => {
     setInitialBoundsByMode(undefined);
-  }, []);
+  };
 
   return (
     <InitialBoundsContext.Provider
