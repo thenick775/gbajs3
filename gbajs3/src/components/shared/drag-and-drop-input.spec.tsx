@@ -2,8 +2,8 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { DragAndDropInput } from './drag-and-drop-input.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
+import { DragAndDropInput } from './drag-and-drop-input.tsx';
 
 describe('<DragAndDropInput />', () => {
   it('renders with provided id and copy', () => {

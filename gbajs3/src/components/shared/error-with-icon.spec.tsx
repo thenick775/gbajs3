@@ -1,8 +1,8 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { ErrorWithIcon } from './error-with-icon.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
+import { ErrorWithIcon } from './error-with-icon.tsx';
 
 describe('<ErrorWithIcon />', () => {
   it('renders with text and icon', () => {

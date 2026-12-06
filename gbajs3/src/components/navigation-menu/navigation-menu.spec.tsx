@@ -3,8 +3,6 @@ import { userEvent } from '@testing-library/user-event';
 import * as toast from 'react-hot-toast';
 import { describe, expect, it, vi } from 'vitest';
 
-import { NavigationMenuWidth } from './consts.tsx';
-import { NavigationMenu } from './navigation-menu.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
 import { GbaDarkTheme } from '../../context/theme/theme.tsx';
 import * as contextHooks from '../../hooks/context.tsx';
@@ -13,6 +11,8 @@ import * as localRomCountHooks from '../../hooks/emulator/use-local-rom-count.ts
 import * as quickReloadHooks from '../../hooks/emulator/use-quick-reload.tsx';
 import * as stopLocalLinkSessionHooks from '../../hooks/emulator/use-stop-local-link-session.tsx';
 import * as logoutHooks from '../../hooks/use-logout.tsx';
+import { NavigationMenuWidth } from './consts.tsx';
+import { NavigationMenu } from './navigation-menu.tsx';
 
 import type { GBAEmulator } from '../../emulator/mgba/mgba-emulator.tsx';
 import type {

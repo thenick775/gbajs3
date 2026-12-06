@@ -3,14 +3,14 @@ import { useTheme } from '@mui/material/styles';
 import { useId, useState } from 'react';
 import { BiError } from 'react-icons/bi';
 
-import { ModalBody } from './modal-body.tsx';
-import { ModalFooter } from './modal-footer.tsx';
-import { ModalHeader } from './modal-header.tsx';
 import { useEmulatorContext, useModalContext } from '../../hooks/context.tsx';
 import { ErrorWithIcon } from '../shared/error-with-icon.tsx';
 import { ManagedCheckbox } from '../shared/managed-checkbox.tsx';
 import { Copy } from '../shared/styled.tsx';
 import { downloadBlob } from './file-utilities/blob.ts';
+import { ModalBody } from './modal-body.tsx';
+import { ModalFooter } from './modal-footer.tsx';
+import { ModalHeader } from './modal-header.tsx';
 
 const saveSize128KiBBytes = 128 * 1024;
 

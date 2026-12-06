@@ -1,9 +1,6 @@
 import { act } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import * as addCallbacksHooks from './use-add-callbacks.tsx';
-import * as localLinkStatusHooks from './use-local-link-status.tsx';
-import { useStartLocalLinkSession } from './use-start-local-link-session.tsx';
 import { renderHookWithContext } from '../../../test/render-hook-with-context.tsx';
 import {
   emulatorFFMultiplierLocalStorageKey,
@@ -12,12 +9,15 @@ import {
   emulatorVolumeLocalStorageKey
 } from '../../context/emulator/consts.ts';
 import * as contextHooks from '../context.tsx';
+import * as addCallbacksHooks from './use-add-callbacks.tsx';
+import * as localLinkStatusHooks from './use-local-link-status.tsx';
+import { useStartLocalLinkSession } from './use-start-local-link-session.tsx';
 
-import type { CoreCallbackOptions } from './use-add-callbacks.tsx';
 import type {
   GBAEmulator,
   KeyBinding
 } from '../../emulator/mgba/mgba-emulator.tsx';
+import type { CoreCallbackOptions } from './use-add-callbacks.tsx';
 import type {
   LinkLocalStartSessionConfig,
   coreSettings

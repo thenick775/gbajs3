@@ -2,15 +2,15 @@ import { Button } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { useEffect, useReducer } from 'react';
 
-import { EmulatorFileSystem } from './file-system/emulator-file-system.tsx';
-import { ModalBody } from './modal-body.tsx';
-import { ModalFooter } from './modal-footer.tsx';
-import { ModalHeader } from './modal-header.tsx';
 import { useEmulatorContext, useModalContext } from '../../hooks/context.tsx';
 import { useAddCallbacks } from '../../hooks/emulator/use-add-callbacks.tsx';
 import { useFileStat } from '../../hooks/emulator/use-file-stat.tsx';
 import { CircleCheckButton } from '../shared/circle-check-button.tsx';
+import { EmulatorFileSystem } from './file-system/emulator-file-system.tsx';
 import { downloadBlob } from './file-utilities/blob.ts';
+import { ModalBody } from './modal-body.tsx';
+import { ModalFooter } from './modal-footer.tsx';
+import { ModalHeader } from './modal-header.tsx';
 
 const FlexModalBody = styled(ModalBody)`
   display: flex;

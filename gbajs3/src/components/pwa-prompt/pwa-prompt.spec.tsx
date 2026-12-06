@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PwaPrompt } from './pwa-prompt.tsx';
 import * as publicRomHooks from '../../hooks/use-show-load-public-roms.tsx';
+import { PwaPrompt } from './pwa-prompt.tsx';
 
 describe('<PwaPrompt />', () => {
   const iOSUserAgent =

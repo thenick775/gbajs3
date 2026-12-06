@@ -1,12 +1,12 @@
 import { act } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { renderHookWithContext } from '../../../test/render-hook-with-context.tsx';
+import * as contextHooks from '../context.tsx';
 import {
   notifyLocalRomsChanged,
   useLocalRomCount
 } from './use-local-rom-count.tsx';
-import { renderHookWithContext } from '../../../test/render-hook-with-context.tsx';
-import * as contextHooks from '../context.tsx';
 
 import type { GBAEmulator } from '../../emulator/mgba/mgba-emulator.tsx';
 

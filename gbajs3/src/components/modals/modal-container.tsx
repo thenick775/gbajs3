@@ -2,8 +2,8 @@ import { useMediaQuery } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import Modal from 'react-modal';
 
-import { LazyModalContent } from './modal-container/lazy-modal-content.tsx';
 import { useEmulatorContext, useModalContext } from '../../hooks/context.tsx';
+import { LazyModalContent } from './modal-container/lazy-modal-content.tsx';
 
 const modalStyles = {
   overlay: {

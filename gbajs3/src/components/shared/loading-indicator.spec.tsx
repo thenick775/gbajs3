@@ -1,8 +1,8 @@
 import { screen } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 
-import { PacmanIndicator, LoadingIndicator } from './loading-indicator.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
+import { PacmanIndicator, LoadingIndicator } from './loading-indicator.tsx';
 
 describe('<PacmanIndicator />', () => {
   it('renders pacman indicator with additional props', () => {

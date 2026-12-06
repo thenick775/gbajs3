@@ -2,10 +2,10 @@ import { screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ControlProfiles } from './control-profiles.tsx';
 import { renderWithContext } from '../../../../test/render-with-context.tsx';
 import * as contextHooks from '../../../hooks/context.tsx';
 import { virtualControlProfilesLocalStorageKey } from '../../controls/consts.tsx';
+import { ControlProfiles } from './control-profiles.tsx';
 
 describe('<ControlProfiles />', () => {
   it('renders if there are no profiles', () => {

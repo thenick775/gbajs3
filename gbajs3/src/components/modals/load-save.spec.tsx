@@ -2,12 +2,12 @@ import { screen, waitForElementToBeRemoved } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { LoadSaveModal } from './load-save.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
 import * as contextHooks from '../../hooks/context.tsx';
 import * as addCallbackHooks from '../../hooks/emulator/use-add-callbacks.tsx';
 import * as listSaveHooks from '../../hooks/use-list-saves.tsx';
 import * as loadSaveHooks from '../../hooks/use-load-save.tsx';
+import { LoadSaveModal } from './load-save.tsx';
 
 import type { GBAEmulator } from '../../emulator/mgba/mgba-emulator.tsx';
 import type { SaveListResponse } from '../../hooks/use-list-saves.tsx';

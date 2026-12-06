@@ -1,11 +1,10 @@
 import js from '@eslint/js';
 import tsParser from '@typescript-eslint/parser';
-import importPlugin from 'eslint-plugin-import';
+import importPlugin from 'eslint-plugin-import-x';
 import jestDom from 'eslint-plugin-jest-dom';
-import jsxA11Y from 'eslint-plugin-jsx-a11y';
+import jsxA11Y from 'eslint-plugin-jsx-a11y-x';
 import pluginReactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
-import styledA11y from 'eslint-plugin-styled-components-a11y';
 import testingLibrary from 'eslint-plugin-testing-library';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
@@ -14,8 +13,7 @@ import pluginQuery from '@tanstack/eslint-plugin-query';
 export default [
   js.configs.recommended,
   importPlugin.flatConfigs.recommended,
-  jsxA11Y.flatConfigs.recommended,
-  styledA11y.flatConfigs.recommended,
+  jsxA11Y.configs.recommended,
   jestDom.configs['flat/recommended'],
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,
@@ -52,7 +50,7 @@ export default [
     },
 
     settings: {
-      'import/resolver': {
+      'import-x/resolver': {
         typescript: true,
         node: true
       }
@@ -75,12 +73,12 @@ export default [
       ],
       '@typescript-eslint/no-deprecated': 'error',
       'react-refresh/only-export-components': 'warn',
-      'import/no-default-export': 'error',
-      'import/no-unresolved': ['error', { caseSensitive: true }],
+      'import-x/no-default-export': 'error',
+      'import-x/no-unresolved': ['error', { caseSensitive: true }],
       // https://typescript-eslint.io/rules/no-empty-function/#how-to-use
       'no-empty-function': 'off',
 
-      'import/order': [
+      'import-x/order': [
         'error',
         {
           groups: [

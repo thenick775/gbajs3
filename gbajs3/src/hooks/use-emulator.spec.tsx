@@ -2,8 +2,8 @@ import { renderHook, waitFor } from '@testing-library/react';
 import mGBA, { type mGBAEmulator } from '@thenick775/mgba-wasm';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useEmulator } from './use-emulator.tsx';
 import * as mgbaEmulatorModule from '../emulator/mgba/mgba-emulator.tsx';
+import { useEmulator } from './use-emulator.tsx';
 
 vi.mock('@thenick775/mgba-wasm', () => ({
   default: vi.fn()

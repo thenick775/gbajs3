@@ -1,6 +1,15 @@
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { AuthContext } from '../context/auth/auth-context.tsx';
+import { CloudSyncContext } from '../context/cloud-sync/cloud-sync-context.tsx';
+import { DragContext } from '../context/emulator/contexts/drag-context.tsx';
+import { EmulatorContext } from '../context/emulator/contexts/emulator-context.tsx';
+import { ResizeContext } from '../context/emulator/contexts/resize-context.tsx';
+import { RunningContext } from '../context/emulator/contexts/running-context.tsx';
+import { InitialBoundsContext } from '../context/initial-bounds/initial-bounds-context.tsx';
+import { LayoutContext } from '../context/layout/layout-context.tsx';
+import { ModalContext } from '../context/modal/modal-context.tsx';
 import {
   useAuthContext,
   useCloudSyncContext,
@@ -12,15 +21,6 @@ import {
   useResizeContext,
   useRunningContext
 } from './context.tsx';
-import { AuthContext } from '../context/auth/auth-context.tsx';
-import { CloudSyncContext } from '../context/cloud-sync/cloud-sync-context.tsx';
-import { DragContext } from '../context/emulator/contexts/drag-context.tsx';
-import { EmulatorContext } from '../context/emulator/contexts/emulator-context.tsx';
-import { ResizeContext } from '../context/emulator/contexts/resize-context.tsx';
-import { RunningContext } from '../context/emulator/contexts/running-context.tsx';
-import { InitialBoundsContext } from '../context/initial-bounds/initial-bounds-context.tsx';
-import { LayoutContext } from '../context/layout/layout-context.tsx';
-import { ModalContext } from '../context/modal/modal-context.tsx';
 
 import type * as authContextExports from '../context/auth/auth-context.tsx';
 

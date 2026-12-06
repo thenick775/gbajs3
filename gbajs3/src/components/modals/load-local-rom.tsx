@@ -4,8 +4,6 @@ import { useLocalStorage } from '@uidotdev/usehooks';
 import { useDeferredValue, useState } from 'react';
 import { BiHeart, BiSearch, BiSolidHeart, BiX } from 'react-icons/bi';
 
-import { ModalBody } from './modal-body.tsx';
-import { ModalHeader } from './modal-header.tsx';
 import {
   emulatorGameLibraryLocalStorageKey,
   emulatorGameNameLocalStorageKey
@@ -16,6 +14,8 @@ import {
   type GameLibrary
 } from '../../hooks/emulator/use-run-game.tsx';
 import { CenteredText } from '../shared/styled.tsx';
+import { ModalBody } from './modal-body.tsx';
+import { ModalHeader } from './modal-header.tsx';
 
 type LibraryView = 'all' | 'recent' | 'favorites';
 

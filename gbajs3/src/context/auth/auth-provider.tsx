@@ -2,11 +2,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { jwtDecode } from 'jwt-decode';
 import { type ReactNode } from 'react';
 
-import { AuthContext } from './auth-context.tsx';
 import {
   refreshAccessTokenQueryKey,
   useRefreshAccessToken
 } from '../../hooks/use-refresh.tsx';
+import { AuthContext } from './auth-context.tsx';
 
 type AuthProviderProps = {
   children: ReactNode;

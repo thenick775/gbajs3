@@ -2,14 +2,14 @@ import { screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { CloudSyncModal } from './cloud-sync.tsx';
-import * as filesystemBackup from './file-utilities/filesystem-backup.ts';
 import { testGoogleDriveBackup } from '../../../test/mocks/handlers.ts';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
 import * as contextHooks from '../../hooks/context.tsx';
 import * as addCallbackHooks from '../../hooks/emulator/use-add-callbacks.tsx';
 import * as writeFileHooks from '../../hooks/emulator/use-write-file-to-emulator.tsx';
 import * as googleDriveHooks from '../../hooks/use-google-drive.tsx';
+import { CloudSyncModal } from './cloud-sync.tsx';
+import * as filesystemBackup from './file-utilities/filesystem-backup.ts';
 
 import type { MemoryToken } from '../../context/cloud-sync/cloud-sync-context.tsx';
 import type { GBAEmulator } from '../../emulator/mgba/mgba-emulator.tsx';

@@ -2,7 +2,6 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { HomebrewLibraryModal } from './homebrew-library.tsx';
 import { testRomLocation } from '../../../test/mocks/handlers.ts';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
 import * as contextHooks from '../../hooks/context.tsx';
@@ -10,6 +9,7 @@ import * as addCallbackHooks from '../../hooks/emulator/use-add-callbacks.tsx';
 import * as runGameHooks from '../../hooks/emulator/use-run-game.tsx';
 import * as homebrewCatalogHooks from '../../hooks/use-homebrew-catalog.tsx';
 import * as loadExternalRomHooks from '../../hooks/use-load-external-rom.tsx';
+import { HomebrewLibraryModal } from './homebrew-library.tsx';
 
 import type { GBAEmulator } from '../../emulator/mgba/mgba-emulator.tsx';
 import type { CoreCallbackOptions } from '../../hooks/emulator/use-add-callbacks.tsx';

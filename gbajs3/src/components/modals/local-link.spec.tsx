@@ -3,10 +3,10 @@ import { userEvent } from '@testing-library/user-event';
 import toast from 'react-hot-toast';
 import { describe, expect, it, vi } from 'vitest';
 
-import { LocalLinkModal } from './local-link.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
 import * as contextHooks from '../../hooks/context.tsx';
 import * as startLocalLinkSessionHooks from '../../hooks/emulator/use-start-local-link-session.tsx';
+import { LocalLinkModal } from './local-link.tsx';
 
 import type { GBAEmulator } from '../../emulator/mgba/mgba-emulator.tsx';
 import type { LocalLinkSessionOptions } from '../../hooks/emulator/use-start-local-link-session.tsx';

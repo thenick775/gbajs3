@@ -32,9 +32,6 @@ import {
 } from 'react-icons/bi';
 import { MdImportExport } from 'react-icons/md';
 
-import { NavigationMenuWidth } from './consts.tsx';
-import { NavComponent } from './nav-component.tsx';
-import { NavLeaf } from './nav-leaf.tsx';
 import {
   useEmulatorContext,
   useAuthContext,
@@ -53,6 +50,9 @@ import { useStopLocalLinkSession } from '../../hooks/emulator/use-stop-local-lin
 import { useLogout } from '../../hooks/use-logout.tsx';
 import { useShowLoadPublicRoms } from '../../hooks/use-show-load-public-roms.tsx';
 import { ButtonBase } from '../shared/custom-button-base.tsx';
+import { NavigationMenuWidth } from './consts.tsx';
+import { NavComponent } from './nav-component.tsx';
+import { NavLeaf } from './nav-leaf.tsx';
 
 type ExpandableComponentProps = {
   $isExpanded?: boolean;

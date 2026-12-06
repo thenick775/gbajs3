@@ -12,12 +12,6 @@ import {
 } from 'react-icons/bi';
 
 import {
-  saveStateSlotsLocalStorageKey,
-  virtualControlsLocalStorageKey
-} from './consts.tsx';
-import { OPad } from './o-pad.tsx';
-import { VirtualButton } from './virtual-button.tsx';
-import {
   useEmulatorContext,
   useAuthContext,
   useModalContext,
@@ -32,6 +26,12 @@ import {
 } from '../../hooks/emulator/use-local-link-status.tsx';
 import { useQuickReload } from '../../hooks/emulator/use-quick-reload.tsx';
 import { Copy } from '../shared/styled.tsx';
+import {
+  saveStateSlotsLocalStorageKey,
+  virtualControlsLocalStorageKey
+} from './consts.tsx';
+import { OPad } from './o-pad.tsx';
+import { VirtualButton } from './virtual-button.tsx';
 
 import type { AreVirtualControlsEnabledProps } from '../modals/controls/virtual-controls-form.tsx';
 import type { CurrentSaveStateSlots } from '../modals/save-states.tsx';

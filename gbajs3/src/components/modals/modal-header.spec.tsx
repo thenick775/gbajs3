@@ -2,9 +2,9 @@ import { screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ModalHeader } from './modal-header.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
 import * as contextHooks from '../../hooks/context.tsx';
+import { ModalHeader } from './modal-header.tsx';
 
 describe('<ModalHeader />', () => {
   it('renders with exit indicator', async () => {

@@ -1,11 +1,11 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Screen } from './screen.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
 import { GbaDarkTheme } from '../../context/theme/theme.tsx';
 import * as contextHooks from '../../hooks/context.tsx';
 import { NavigationMenuWidth } from '../navigation-menu/consts.tsx';
+import { Screen } from './screen.tsx';
 
 vi.mock('../../hooks/use-emulator.tsx', () => ({
   useEmulator: () => null

@@ -2,9 +2,9 @@ import { screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ControlsModal } from './controls.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
 import * as contextHooks from '../../hooks/context.tsx';
+import { ControlsModal } from './controls.tsx';
 
 describe('<ControlsModal />', () => {
   it('switches controls tabs', async () => {

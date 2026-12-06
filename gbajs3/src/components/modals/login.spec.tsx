@@ -2,9 +2,9 @@ import { screen, waitForElementToBeRemoved } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { LoginModal } from './login.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
 import * as contextHooks from '../../hooks/context.tsx';
+import { LoginModal } from './login.tsx';
 
 describe('<LoginModal />', () => {
   it('renders login form', () => {

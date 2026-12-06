@@ -1,9 +1,9 @@
 import { Button } from '@mui/material';
 
+import { useModalContext } from '../../hooks/context.tsx';
 import { ModalBody } from './modal-body.tsx';
 import { ModalFooter } from './modal-footer.tsx';
 import { ModalHeader } from './modal-header.tsx';
-import { useModalContext } from '../../hooks/context.tsx';
 
 export const LegalModal = () => {
   const { closeModal } = useModalContext();

@@ -3,9 +3,6 @@ import { userEvent } from '@testing-library/user-event';
 import { TextReader, ZipWriter, Uint8ArrayWriter } from '@zip.js/zip.js';
 import { describe, expect, it, vi } from 'vitest';
 
-import * as blobUtils from './file-utilities/blob.ts';
-import * as zipUtils from './file-utilities/zip.ts';
-import { ImportExportModal } from './import-export.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
 import {
   fileTypes,
@@ -14,6 +11,9 @@ import {
 } from '../../emulator/mgba/mgba-emulator.tsx';
 import * as contextHooks from '../../hooks/context.tsx';
 import * as addCallbackHooks from '../../hooks/emulator/use-add-callbacks.tsx';
+import * as blobUtils from './file-utilities/blob.ts';
+import * as zipUtils from './file-utilities/zip.ts';
+import { ImportExportModal } from './import-export.tsx';
 
 import type { filePaths } from '@thenick775/mgba-wasm';
 

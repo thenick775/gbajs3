@@ -1,7 +1,6 @@
 import { act } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useWriteFileToEmulator } from './use-write-file-to-emulator.tsx';
 import { renderHookWithContext } from '../../../test/render-hook-with-context.tsx';
 import {
   fileTypes,
@@ -9,6 +8,7 @@ import {
   type GBAEmulator
 } from '../../emulator/mgba/mgba-emulator.tsx';
 import * as contextHooks from '../context.tsx';
+import { useWriteFileToEmulator } from './use-write-file-to-emulator.tsx';
 
 import type { filePaths } from '@thenick775/mgba-wasm';
 

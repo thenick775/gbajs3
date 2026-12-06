@@ -1,10 +1,10 @@
 import { PromptLocalStorageKey } from 'react-ios-pwa-prompt-ts';
 import { describe, expect, it, vi } from 'vitest';
 
-import * as contextHooks from './context.tsx';
-import { useShowLoadPublicRoms } from './use-show-load-public-roms.tsx';
 import { testRomLocation } from '../../test/mocks/handlers.ts';
 import { renderHookWithContext } from '../../test/render-hook-with-context.tsx';
+import * as contextHooks from './context.tsx';
+import { useShowLoadPublicRoms } from './use-show-load-public-roms.tsx';
 
 import type { GBAEmulator } from '../emulator/mgba/mgba-emulator.tsx';
 
