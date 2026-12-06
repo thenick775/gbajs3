@@ -11,6 +11,7 @@ const HomebrewEntrySchema = z.object({
   license: z.string().optional(),
   website: z.string().optional(),
   cover: z.object({ url: z.url() }).optional(),
+  source: z.object({ name: z.string(), url: z.url() }).optional(),
   rom: z.object({ url: z.url() })
 });
 export type HomebrewEntry = z.infer<typeof HomebrewEntrySchema>;
