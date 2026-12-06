@@ -185,6 +185,14 @@ const HomebrewDetails = ({ entry }: { entry: HomebrewEntry }) => (
         </DetailWebsite>
       </DetailCopy>
     )}
+    {entry.source && (
+      <DetailCopy>
+        Source:{' '}
+        <DetailWebsite href={entry.source.url} target="_blank" rel="noopener">
+          {entry.source.name}
+        </DetailWebsite>
+      </DetailCopy>
+    )}
     {entry.tags?.length && (
       <DetailCopy>Tags: {entry.tags.join(', ')}</DetailCopy>
     )}

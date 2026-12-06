@@ -49,23 +49,24 @@ export const LegalModal = () => {
             <p>
               No Distribution of Game Boy Advance ROMs:
               <br />
-              The Emulator does not provide or distribute any Game Boy Advance
-              ROMs or copyrighted game software for public consumption. The
-              Emulator may link to open-source homebrew ROMs hosted by properly
-              licensed third parties. You must obtain Game Boy Advance ROMs from
-              legal sources and ensure compliance with applicable laws regarding
-              the use of copyrighted materials.
+              The Emulator does not provide, host, or distribute any Game Boy,
+              Game Boy Color, and Game Boy Advance ROMs or copyrighted game
+              software for public consumption. The Emulator may link to publicly
+              available homebrew ROMs hosted by third-party sources. You must
+              obtain ROMs from legal sources and ensure compliance with
+              applicable laws regarding the use of copyrighted materials.
             </p>
           </li>
 
           <li>
             <p>
-              Open-Source ROM Catalog:
+              Homebrew ROM Catalog:
               <br />
-              The Emulator includes a catalog of open-source Game Boy Advance
-              homebrew ROMs. Files are fetched directly from their source hosts,
-              the Emulator does not host them. Each title remains subject to its
-              creator's license.
+              The Emulator includes a catalog of publicly available Game Boy,
+              Game Boy Color, and Game Boy Advance homebrew ROMs. Files are
+              fetched directly from their source hosts, the Emulator does not
+              host them. Each title remains subject to its creator's license and
+              distribution terms.
             </p>
             <p>Current sources:</p>
             <ul>
@@ -76,6 +77,16 @@ export const LegalModal = () => {
               </li>
               <li>
                 <a href="https://github.com/gbdev/database">gbdev/database</a>
+              </li>
+              <li>
+                <a href="https://github.com/retrobrews/gba-games">
+                  retrobrews/gba-games
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/retrobrews/gbc-games">
+                  retrobrews/gbc-games
+                </a>
               </li>
             </ul>
             <p>Additional sources may be included in the future.</p>

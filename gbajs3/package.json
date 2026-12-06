@@ -27,6 +27,7 @@
     "@thenick775/mgba-wasm": "^2.7.0-beta.1",
     "@uidotdev/usehooks": "^2.4.1",
     "@zip.js/zip.js": "^2.8.26",
+    "fast-xml-parser": "^5.12.1",
     "jwt-decode": "^4.0.0",
     "nanoid": "^6.0.1",
     "react": "^19.2.7",
