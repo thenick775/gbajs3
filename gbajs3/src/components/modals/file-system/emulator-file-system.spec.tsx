@@ -2,8 +2,8 @@ import { screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { EmulatorFileSystem } from './emulator-file-system.tsx';
 import { renderWithContext } from '../../../../test/render-with-context.tsx';
+import { EmulatorFileSystem } from './emulator-file-system.tsx';
 
 import type { FileNode } from '../../../emulator/mgba/mgba-emulator.tsx';
 

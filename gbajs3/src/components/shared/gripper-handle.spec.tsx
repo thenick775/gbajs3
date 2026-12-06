@@ -1,8 +1,8 @@
 import { screen } from '@testing-library/react';
 import { expect, it } from 'vitest';
 
-import { GripperHandle } from './gripper-handle.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
+import { GripperHandle } from './gripper-handle.tsx';
 
 const variations = [
   [undefined, '0'],

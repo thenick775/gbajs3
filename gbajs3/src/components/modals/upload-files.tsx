@@ -24,15 +24,15 @@ import {
 } from 'react-hook-form';
 import { BiTrash } from 'react-icons/bi';
 
-import { ModalBody } from './modal-body.tsx';
-import { ModalFooter } from './modal-footer.tsx';
-import { ModalHeader } from './modal-header.tsx';
 import { useModalContext, useEmulatorContext } from '../../hooks/context.tsx';
 import { useAddCallbacks } from '../../hooks/emulator/use-add-callbacks.tsx';
 import { useRunGame } from '../../hooks/emulator/use-run-game.tsx';
 import { useWriteFileToEmulator } from '../../hooks/emulator/use-write-file-to-emulator.tsx';
 import { DragAndDropInput } from '../shared/drag-and-drop-input.tsx';
 import { StyledBiPlus } from '../shared/styled.tsx';
+import { ModalBody } from './modal-body.tsx';
+import { ModalFooter } from './modal-footer.tsx';
+import { ModalHeader } from './modal-header.tsx';
 
 import type { FileTypes } from '../../emulator/mgba/mgba-emulator.tsx';
 

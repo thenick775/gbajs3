@@ -2,7 +2,6 @@ import { screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { UploadFilesModal } from './upload-files.tsx';
 import { testRomLocation } from '../../../test/mocks/handlers.ts';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
 import {
@@ -14,6 +13,7 @@ import * as contextHooks from '../../hooks/context.tsx';
 import * as addCallbackHooks from '../../hooks/emulator/use-add-callbacks.tsx';
 import * as runGameHooks from '../../hooks/emulator/use-run-game.tsx';
 import * as writeFileHooks from '../../hooks/emulator/use-write-file-to-emulator.tsx';
+import { UploadFilesModal } from './upload-files.tsx';
 
 describe('<UploadFilesModal />', () => {
   const emulatorForFiles: Partial<GBAEmulator> = {

@@ -1,10 +1,10 @@
 import { act } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useQuitGame } from './use-quit-game.tsx';
 import { renderHookWithContext } from '../../../test/render-hook-with-context.tsx';
 import * as contextHooks from '../../hooks/context.tsx';
 import * as fadeCanvasHooks from '../../hooks/use-fade-canvas.tsx';
+import { useQuitGame } from './use-quit-game.tsx';
 
 import type { GBAEmulator } from '../../emulator/mgba/mgba-emulator.tsx';
 

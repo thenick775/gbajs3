@@ -4,14 +4,14 @@ import { useId, useRef, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { BiTrash } from 'react-icons/bi';
 
-import { ModalBody } from './modal-body.tsx';
-import { ModalFooter } from './modal-footer.tsx';
-import { ModalHeader } from './modal-header.tsx';
 import { useEmulatorContext, useModalContext } from '../../hooks/context.tsx';
 import { useAddCallbacks } from '../../hooks/emulator/use-add-callbacks.tsx';
 import { CircleCheckButton } from '../shared/circle-check-button.tsx';
 import { ManagedSwitch } from '../shared/managed-switch.tsx';
 import { StyledBiPlus } from '../shared/styled.tsx';
+import { ModalBody } from './modal-body.tsx';
+import { ModalFooter } from './modal-footer.tsx';
+import { ModalHeader } from './modal-header.tsx';
 
 type OptionallyHiddenProps = {
   $shouldHide: boolean;

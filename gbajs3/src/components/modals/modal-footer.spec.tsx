@@ -1,8 +1,8 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { ModalFooter } from './modal-footer.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
+import { ModalFooter } from './modal-footer.tsx';
 
 describe('<ModalFooter />', () => {
   it('renders children', () => {

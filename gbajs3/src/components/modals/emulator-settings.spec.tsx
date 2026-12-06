@@ -2,11 +2,11 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { EmulatorSettingsModal } from './emulator-settings.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
 import { emulatorSettingsLocalStorageKey } from '../../context/emulator/consts.ts';
 import * as contextHooks from '../../hooks/context.tsx';
 import * as addCallbackHooks from '../../hooks/emulator/use-add-callbacks.tsx';
+import { EmulatorSettingsModal } from './emulator-settings.tsx';
 
 import type { GBAEmulator } from '../../emulator/mgba/mgba-emulator.tsx';
 import type { CoreCallbackOptions } from '../../hooks/emulator/use-add-callbacks.tsx';

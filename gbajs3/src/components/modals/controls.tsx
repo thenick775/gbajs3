@@ -2,11 +2,6 @@ import { Button, Tabs, Tab } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { useId, useState, type Dispatch, type ReactNode } from 'react';
 
-import { KeyBindingsForm } from './controls/key-bindings-form.tsx';
-import { VirtualControlsForm } from './controls/virtual-controls-form.tsx';
-import { ModalBody } from './modal-body.tsx';
-import { ModalFooter } from './modal-footer.tsx';
-import { ModalHeader } from './modal-header.tsx';
 import {
   useInitialBoundsContext,
   useLayoutContext,
@@ -14,6 +9,11 @@ import {
 } from '../../hooks/context.tsx';
 import { CircleCheckButton } from '../shared/circle-check-button.tsx';
 import { ControlProfiles } from './controls/control-profiles.tsx';
+import { KeyBindingsForm } from './controls/key-bindings-form.tsx';
+import { VirtualControlsForm } from './controls/virtual-controls-form.tsx';
+import { ModalBody } from './modal-body.tsx';
+import { ModalFooter } from './modal-footer.tsx';
+import { ModalHeader } from './modal-header.tsx';
 
 type TabPanelProps = {
   children: ReactNode;

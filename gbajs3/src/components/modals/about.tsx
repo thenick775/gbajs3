@@ -2,10 +2,10 @@ import { Button, Chip } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { BiCheckCircle } from 'react-icons/bi';
 
+import { useModalContext } from '../../hooks/context.tsx';
 import { ModalBody } from './modal-body.tsx';
 import { ModalFooter } from './modal-footer.tsx';
 import { ModalHeader } from './modal-header.tsx';
-import { useModalContext } from '../../hooks/context.tsx';
 
 const FlexWrapper = styled('div')`
   display: flex;

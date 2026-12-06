@@ -1,6 +1,5 @@
 import { useLocalStorage } from '@uidotdev/usehooks';
 
-import { useAddCallbacks } from './use-add-callbacks.tsx';
 import {
   emulatorFFMultiplierLocalStorageKey,
   emulatorGameNameLocalStorageKey,
@@ -10,6 +9,7 @@ import {
   emulatorSettingsLocalStorageKey
 } from '../../context/emulator/consts.ts';
 import { useEmulatorContext, useRunningContext } from '../context.tsx';
+import { useAddCallbacks } from './use-add-callbacks.tsx';
 
 import type { EmulatorSettings } from '../../components/modals/emulator-settings.tsx';
 import type { KeyBinding } from '../../emulator/mgba/mgba-emulator.tsx';

@@ -1,7 +1,6 @@
 import { act } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useRunGame } from './use-run-game.tsx';
 import { renderHookWithContext } from '../../../test/render-hook-with-context.tsx';
 import {
   emulatorGameNameLocalStorageKey,
@@ -12,12 +11,13 @@ import {
 } from '../../context/emulator/consts.ts';
 import * as contextHooks from '../../hooks/context.tsx';
 import * as addCallbacksHooks from '../../hooks/emulator/use-add-callbacks.tsx';
+import { useRunGame } from './use-run-game.tsx';
 
-import type { CoreCallbackOptions } from './use-add-callbacks.tsx';
 import type {
   GBAEmulator,
   KeyBinding
 } from '../../emulator/mgba/mgba-emulator.tsx';
+import type { CoreCallbackOptions } from './use-add-callbacks.tsx';
 import type { coreSettings } from '@thenick775/mgba-wasm';
 
 describe('useRunGame hook', () => {

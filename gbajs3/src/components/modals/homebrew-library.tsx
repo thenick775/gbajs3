@@ -9,9 +9,6 @@ import {
 } from 'react';
 import { BiError } from 'react-icons/bi';
 
-import { ModalBody } from './modal-body.tsx';
-import { ModalFooter } from './modal-footer.tsx';
-import { ModalHeader } from './modal-header.tsx';
 import { useEmulatorContext, useModalContext } from '../../hooks/context.tsx';
 import { useAddCallbacks } from '../../hooks/emulator/use-add-callbacks.tsx';
 import { useRunGame } from '../../hooks/emulator/use-run-game.tsx';
@@ -26,6 +23,9 @@ import {
   PacmanIndicator
 } from '../shared/loading-indicator.tsx';
 import { Copy } from '../shared/styled.tsx';
+import { ModalBody } from './modal-body.tsx';
+import { ModalFooter } from './modal-footer.tsx';
+import { ModalHeader } from './modal-header.tsx';
 
 type HomebrewCatalogProps = {
   entries: HomebrewEntry[];

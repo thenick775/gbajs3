@@ -1,8 +1,8 @@
 import { act, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ModalSuspenseFallback } from './modal-suspense-fallback.tsx';
 import { renderWithContext } from '../../../../test/render-with-context.tsx';
+import { ModalSuspenseFallback } from './modal-suspense-fallback.tsx';
 
 describe('<ModalSuspenseFallback />', () => {
   it('renders the loading modal and suspense fallback after the delay elapses', () => {

@@ -2,6 +2,14 @@ import { act, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 import { describe, expect, it, vi } from 'vitest';
 
+import {
+  googleDriveApiLocation,
+  googleDriveErrorAccessToken,
+  invalidGoogleDriveBackupName,
+  testGoogleDriveBackup
+} from '../../test/mocks/handlers.ts';
+import { server } from '../../test/mocks/server.ts';
+import { renderHookWithContext } from '../../test/render-hook-with-context.tsx';
 import * as contextHooks from './context.tsx';
 import {
   authChannelName,
@@ -12,14 +20,6 @@ import {
   usePullGoogleDriveBackup,
   usePushGoogleDriveBackup
 } from './use-google-drive.tsx';
-import {
-  googleDriveApiLocation,
-  googleDriveErrorAccessToken,
-  invalidGoogleDriveBackupName,
-  testGoogleDriveBackup
-} from '../../test/mocks/handlers.ts';
-import { server } from '../../test/mocks/server.ts';
-import { renderHookWithContext } from '../../test/render-hook-with-context.tsx';
 
 describe('Google Drive hooks', () => {
   const accessToken = 'test-google-token';

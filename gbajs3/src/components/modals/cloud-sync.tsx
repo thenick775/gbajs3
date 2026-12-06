@@ -5,13 +5,6 @@ import { BiError, BiTrash } from 'react-icons/bi';
 import { BeatLoader } from 'react-spinners';
 
 import {
-  createFilesystemBackupBlob,
-  importZipToEmulatorFs
-} from './file-utilities/filesystem-backup.ts';
-import { ModalBody } from './modal-body.tsx';
-import { ModalFooter } from './modal-footer.tsx';
-import { ModalHeader } from './modal-header.tsx';
-import {
   useCloudSyncContext,
   useEmulatorContext,
   useModalContext
@@ -28,6 +21,13 @@ import {
 } from '../../hooks/use-google-drive.tsx';
 import { ErrorWithIcon } from '../shared/error-with-icon.tsx';
 import { Copy, StyledBiPlus } from '../shared/styled.tsx';
+import {
+  createFilesystemBackupBlob,
+  importZipToEmulatorFs
+} from './file-utilities/filesystem-backup.ts';
+import { ModalBody } from './modal-body.tsx';
+import { ModalFooter } from './modal-footer.tsx';
+import { ModalHeader } from './modal-header.tsx';
 
 const StyledLi = styled('li')`
   margin: 0;

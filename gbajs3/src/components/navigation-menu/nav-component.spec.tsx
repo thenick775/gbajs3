@@ -2,8 +2,8 @@ import { screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
-import { NavComponent } from './nav-component.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
+import { NavComponent } from './nav-component.tsx';
 
 const defaultProps = {
   title: 'Test Title',

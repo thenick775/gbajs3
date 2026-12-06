@@ -2,8 +2,8 @@ import { screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { NavLeaf } from './nav-leaf.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
+import { NavLeaf } from './nav-leaf.tsx';
 
 describe('<NavLeaf />', () => {
   const defaultProps = {

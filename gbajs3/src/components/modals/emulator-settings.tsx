@@ -13,9 +13,6 @@ import { useLocalStorage } from '@uidotdev/usehooks';
 import { useId, useState, type ReactNode } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
-import { ModalBody } from './modal-body.tsx';
-import { ModalFooter } from './modal-footer.tsx';
-import { ModalHeader } from './modal-header.tsx';
 import { emulatorSettingsLocalStorageKey } from '../../context/emulator/consts.ts';
 import {
   useEmulatorContext,
@@ -26,6 +23,9 @@ import { useAddCallbacks } from '../../hooks/emulator/use-add-callbacks.tsx';
 import { CircleCheckButton } from '../shared/circle-check-button.tsx';
 import { ManagedCheckbox } from '../shared/managed-checkbox.tsx';
 import { NumberInput } from '../shared/number-input.tsx';
+import { ModalBody } from './modal-body.tsx';
+import { ModalFooter } from './modal-footer.tsx';
+import { ModalHeader } from './modal-header.tsx';
 
 import type { SubmitHandler } from 'react-hook-form';
 

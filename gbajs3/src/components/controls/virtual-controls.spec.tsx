@@ -3,14 +3,14 @@ import { userEvent } from '@testing-library/user-event';
 import * as toast from 'react-hot-toast';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { saveStateSlotsLocalStorageKey } from './consts.tsx';
-import { VirtualControls } from './virtual-controls.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
 import { GbaDarkTheme } from '../../context/theme/theme.tsx';
 import * as contextHooks from '../../hooks/context.tsx';
 import * as addCallbackHooks from '../../hooks/emulator/use-add-callbacks.tsx';
 import * as localLinkStatusHooks from '../../hooks/emulator/use-local-link-status.tsx';
 import * as quickReloadHooks from '../../hooks/emulator/use-quick-reload.tsx';
+import { saveStateSlotsLocalStorageKey } from './consts.tsx';
+import { VirtualControls } from './virtual-controls.tsx';
 
 import type { GBAEmulator } from '../../emulator/mgba/mgba-emulator.tsx';
 import type { LinkPlayer } from '@thenick775/mgba-wasm';

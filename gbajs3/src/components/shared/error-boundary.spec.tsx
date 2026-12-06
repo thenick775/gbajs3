@@ -2,8 +2,8 @@ import { screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AppErrorBoundary } from './error-boundary.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
+import { AppErrorBoundary } from './error-boundary.tsx';
 
 const ThrowError = () => {
   throw new Error('A test error');

@@ -1,7 +1,6 @@
 import { waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useHomebrewCatalog } from './use-homebrew-catalog.tsx';
 import {
   testHomebrewCatalog,
   testHomebrewCatalogBaseUrl,
@@ -9,6 +8,7 @@ import {
   testInvalidHomebrewCatalogBaseUrl
 } from '../../test/mocks/handlers.ts';
 import { renderHookWithContext } from '../../test/render-hook-with-context.tsx';
+import { useHomebrewCatalog } from './use-homebrew-catalog.tsx';
 
 describe('useHomebrewCatalog', () => {
   it('reports an HTTP failure', async () => {

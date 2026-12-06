@@ -1,13 +1,13 @@
 import { waitFor, fireEvent } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { renderHookWithContext } from '../../../test/render-hook-with-context.tsx';
+import { emulatorAutoSaveUnloadLocalStorageKey } from '../../context/emulator/consts.ts';
+import * as contextHooks from '../../hooks/context.tsx';
 import {
   uint8ArrayToBase64,
   useUnloadEmulator
 } from './use-unload-emulator.tsx';
-import { renderHookWithContext } from '../../../test/render-hook-with-context.tsx';
-import { emulatorAutoSaveUnloadLocalStorageKey } from '../../context/emulator/consts.ts';
-import * as contextHooks from '../../hooks/context.tsx';
 
 import type { GBAEmulator } from '../../emulator/mgba/mgba-emulator.tsx';
 

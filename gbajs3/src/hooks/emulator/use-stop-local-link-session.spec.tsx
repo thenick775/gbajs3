@@ -1,10 +1,10 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import * as localLinkStatusHooks from './use-local-link-status.tsx';
-import { useStopLocalLinkSession } from './use-stop-local-link-session.tsx';
 import * as contextHooks from '../context.tsx';
 import * as fadeCanvasHooks from '../use-fade-canvas.tsx';
+import * as localLinkStatusHooks from './use-local-link-status.tsx';
+import { useStopLocalLinkSession } from './use-stop-local-link-session.tsx';
 
 import type { GBAEmulator } from '../../emulator/mgba/mgba-emulator.tsx';
 

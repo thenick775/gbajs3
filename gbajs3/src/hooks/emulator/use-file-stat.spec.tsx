@@ -1,9 +1,9 @@
 import { act } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useFileStat } from './use-file-stat.tsx';
 import { renderHookWithContext } from '../../../test/render-hook-with-context.tsx';
 import * as contextHooks from '../context.tsx';
+import { useFileStat } from './use-file-stat.tsx';
 
 import type { GBAEmulator } from '../../emulator/mgba/mgba-emulator.tsx';
 

@@ -3,9 +3,6 @@ import { useTheme, styled } from '@mui/material/styles';
 import { useState, useId } from 'react';
 import { BiError } from 'react-icons/bi';
 
-import { ModalBody } from './modal-body.tsx';
-import { ModalFooter } from './modal-footer.tsx';
-import { ModalHeader } from './modal-header.tsx';
 import { useEmulatorContext, useModalContext } from '../../hooks/context.tsx';
 import { useAddCallbacks } from '../../hooks/emulator/use-add-callbacks.tsx';
 import { useListSaves } from '../../hooks/use-list-saves.tsx';
@@ -16,6 +13,9 @@ import {
   PacmanIndicator
 } from '../shared/loading-indicator.tsx';
 import { CenteredText } from '../shared/styled.tsx';
+import { ModalBody } from './modal-body.tsx';
+import { ModalFooter } from './modal-footer.tsx';
+import { ModalHeader } from './modal-header.tsx';
 
 type SaveErrorProps = {
   $withMarginTop?: boolean;

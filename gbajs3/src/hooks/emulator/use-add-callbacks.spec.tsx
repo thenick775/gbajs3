@@ -2,13 +2,13 @@ import { act } from '@testing-library/react';
 import * as toast from 'react-hot-toast';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useAddCallbacks } from './use-add-callbacks.tsx';
 import { renderHookWithContext } from '../../../test/render-hook-with-context.tsx';
 import { emulatorSettingsLocalStorageKey } from '../../context/emulator/consts.ts';
 import * as contextHooks from '../../hooks/context.tsx';
+import { useAddCallbacks } from './use-add-callbacks.tsx';
 
-import type { CoreCallbackOptions } from './use-add-callbacks.tsx';
 import type { GBAEmulator } from '../../emulator/mgba/mgba-emulator.tsx';
+import type { CoreCallbackOptions } from './use-add-callbacks.tsx';
 
 type Expected = {
   saveDataUpdatedCallback: (() => void) | null;

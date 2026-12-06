@@ -2,11 +2,11 @@ import { screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { VirtualControlsForm } from './virtual-controls-form.tsx';
 import { renderWithContext } from '../../../../test/render-with-context.tsx';
 import { GbaDarkTheme } from '../../../context/theme/theme.tsx';
 import * as contextHooks from '../../../hooks/context.tsx';
 import { virtualControlsLocalStorageKey } from '../../controls/consts.tsx';
+import { VirtualControlsForm } from './virtual-controls-form.tsx';
 
 import type { GBAEmulator } from '../../../emulator/mgba/mgba-emulator.tsx';
 

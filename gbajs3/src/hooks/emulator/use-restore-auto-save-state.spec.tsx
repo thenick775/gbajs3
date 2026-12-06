@@ -1,8 +1,8 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useRestoreAutoSaveStateData } from './use-restore-auto-save-state.tsx';
 import { emulatorAutoSaveUnloadLocalStorageKey } from '../../context/emulator/consts.ts';
+import { useRestoreAutoSaveStateData } from './use-restore-auto-save-state.tsx';
 
 import type { GBAEmulator } from '../../emulator/mgba/mgba-emulator';
 

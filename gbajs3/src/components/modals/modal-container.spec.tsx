@@ -3,9 +3,9 @@ import { userEvent } from '@testing-library/user-event';
 import ReactModal from 'react-modal';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { ModalContainer } from './modal-container.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
 import * as contextHooks from '../../hooks/context.tsx';
+import { ModalContainer } from './modal-container.tsx';
 
 import type { GBAEmulator } from '../../emulator/mgba/mgba-emulator.tsx';
 

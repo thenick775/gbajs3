@@ -34,10 +34,10 @@ import {
 } from '../../hooks/context.tsx';
 import { useBackgroundEmulator } from '../../hooks/emulator/use-background-emulator.tsx';
 import { useQuitGame } from '../../hooks/emulator/use-quit-game.tsx';
+import { useUnloadEmulator } from '../../hooks/emulator/use-unload-emulator.tsx';
 import { GripperHandle } from '../shared/gripper-handle.tsx';
 import { PanelButton, SliderButton } from './control-panel/buttons.tsx';
 import { PanelSlider } from './control-panel/panel-slider.tsx';
-import { useUnloadEmulator } from '../../hooks/emulator/use-unload-emulator.tsx';
 
 import type { EmulatorSettings } from '../modals/emulator-settings.tsx';
 

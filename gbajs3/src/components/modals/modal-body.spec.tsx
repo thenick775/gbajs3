@@ -1,8 +1,8 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { ModalBody } from './modal-body.tsx';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
+import { ModalBody } from './modal-body.tsx';
 
 describe('<ModalBody />', () => {
   it('renders children', () => {

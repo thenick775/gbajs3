@@ -2,10 +2,10 @@ import { screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { KeyBindingsForm } from './key-bindings-form.tsx';
 import { renderWithContext } from '../../../../test/render-with-context.tsx';
 import { emulatorKeyBindingsLocalStorageKey } from '../../../context/emulator/consts.ts';
 import * as contextHooks from '../../../hooks/context.tsx';
+import { KeyBindingsForm } from './key-bindings-form.tsx';
 
 import type {
   GBAEmulator,

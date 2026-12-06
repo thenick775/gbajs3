@@ -1,8 +1,8 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { LazyModalContent } from './lazy-modal-content.tsx';
 import { renderWithContext } from '../../../../test/render-with-context.tsx';
+import { LazyModalContent } from './lazy-modal-content.tsx';
 
 import type { ModalState } from '../../../context/modal/modal-context.tsx';
 

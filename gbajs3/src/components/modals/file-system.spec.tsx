@@ -2,11 +2,11 @@ import { screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { FileSystemModal } from './file-system.tsx';
-import * as blobUtilities from './file-utilities/blob.ts';
 import { renderWithContext } from '../../../test/render-with-context.tsx';
 import * as contextHooks from '../../hooks/context.tsx';
 import * as addCallbackHooks from '../../hooks/emulator/use-add-callbacks.tsx';
+import { FileSystemModal } from './file-system.tsx';
+import * as blobUtilities from './file-utilities/blob.ts';
 
 import type {
   FileNode,

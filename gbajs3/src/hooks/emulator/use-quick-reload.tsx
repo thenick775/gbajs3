@@ -1,8 +1,8 @@
 import { useLocalStorage } from '@uidotdev/usehooks';
 
-import { useRunGame } from './use-run-game.tsx';
 import { emulatorGameNameLocalStorageKey } from '../../context/emulator/consts.ts';
 import { useEmulatorContext, useRunningContext } from '../context.tsx';
+import { useRunGame } from './use-run-game.tsx';
 
 export const useQuickReload = () => {
   const runGame = useRunGame();
