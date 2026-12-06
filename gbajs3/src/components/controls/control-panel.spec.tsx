@@ -102,29 +102,51 @@ describe('<ControlPanel />', () => {
     expect(controlPanelWrapper).toMatchSnapshot();
   });
 
-  it('sets initial bounds when rendered', () => {
-    const setInitialBoundSpy: (key: string, bounds?: DOMRect) => void = vi.fn();
+  it('publishes the responsive default footprint even with a saved panel on cold load', async () => {
+    const setInitialBoundSpy = vi.fn();
+    let screenRect = new DOMRect(10, 20, 300, 200);
+    const { useLayoutContext: original } = await vi.importActual<
+      typeof contextHooks
+    >('../../hooks/context.tsx');
+    vi.spyOn(contextHooks, 'useLayoutContext').mockImplementation(() => ({
+      ...original(),
+      getLayout: () => ({
+        position: { x: 75, y: 85 },
+        size: { width: 150, height: 200 }
+      })
+    }));
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+      function (this: HTMLElement) {
+        return this.style.visibility === 'hidden' &&
+          this.style.width === '100dvw'
+          ? new DOMRect(0, 0, 300, 110)
+          : new DOMRect(75, 85, 150, 200);
+      }
+    );
 
     vi.spyOn(contextHooks, 'useInitialBoundsContext').mockImplementation(
       () => ({
         setInitialBound: setInitialBoundSpy,
-        initialBounds: { screen: {} as DOMRect },
+        initialBounds: { screen: screenRect },
         clearInitialBounds: vi.fn()
       })
     );
 
-    renderWithContext(<ControlPanel />);
-
-    expect(setInitialBoundSpy).toHaveBeenCalledExactlyOnceWith('controlPanel', {
-      bottom: 0,
-      height: 0,
-      left: 0,
-      right: 0,
-      top: 0,
-      width: 0,
-      x: 0,
-      y: 0
+    const { rerender } = renderWithContext(<ControlPanel />);
+    expect(screen.getByTestId('control-panel-wrapper')).toHaveStyle({
+      width: '150px',
+      height: '200px'
     });
+    expect(setInitialBoundSpy).toHaveBeenLastCalledWith(
+      'controlPanel',
+      expect.objectContaining({ x: 10, y: 220, width: 300, height: 110 })
+    );
+    screenRect = new DOMRect(25, 40, 400, 250);
+    rerender(<ControlPanel />);
+    expect(setInitialBoundSpy).toHaveBeenLastCalledWith(
+      'controlPanel',
+      expect.objectContaining({ x: 25, y: 290, width: 300, height: 110 })
+    );
   });
 
   it('sets layout on drag', async () => {
@@ -153,23 +175,11 @@ describe('<ControlPanel />', () => {
     );
     fireEvent.mouseMove(document, movements[0]);
 
-    expect(setLayoutSpy).toHaveBeenCalledExactlyOnceWith('controlPanel', {
-      originalBounds: {
-        bottom: 0,
-        height: 0,
-        left: 0,
-        right: 0,
-        top: 0,
-        width: 0,
-        x: 0,
-        y: 0
-      }
-    });
+    expect(setLayoutSpy).not.toHaveBeenCalled();
 
     fireEvent.mouseUp(document, movements[1]);
 
-    expect(setLayoutSpy).toHaveBeenCalledTimes(2);
-    expect(setLayoutSpy).toHaveBeenCalledWith('controlPanel', {
+    expect(setLayoutSpy).toHaveBeenCalledExactlyOnceWith('controlPanel', {
       position: {
         x: movements[1].clientX,
         y: movements[1].clientY
@@ -194,6 +204,7 @@ describe('<ControlPanel />', () => {
       setLayout: setLayoutSpy,
       setLayouts: vi.fn(),
       layouts: {},
+      layoutType: 'portrait' as const,
       getLayout: () => undefined
     };
 
@@ -211,23 +222,11 @@ describe('<ControlPanel />', () => {
     fireEvent.mouseDown(screen.getAllByTestId('gripper-handle')[0], initialPos);
     fireEvent.mouseMove(document, movements[0]);
 
-    expect(setLayoutSpy).toHaveBeenCalledExactlyOnceWith('controlPanel', {
-      originalBounds: {
-        bottom: 0,
-        height: 0,
-        left: 0,
-        right: 0,
-        top: 0,
-        width: 0,
-        x: 0,
-        y: 0
-      }
-    });
+    expect(setLayoutSpy).not.toHaveBeenCalled();
 
     fireEvent.mouseUp(document, movements[1]);
 
-    expect(setLayoutSpy).toHaveBeenCalledTimes(2);
-    expect(setLayoutSpy).toHaveBeenCalledWith('controlPanel', {
+    expect(setLayoutSpy).toHaveBeenCalledExactlyOnceWith('controlPanel', {
       position: {
         x: expect.anything(),
         y: expect.anything()

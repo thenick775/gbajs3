@@ -44,6 +44,24 @@ describe('<VirtualControls />', () => {
     expect(screen.getByLabelText('O-Pad')).toBeVisible();
   });
 
+  it('moves the default virtual controls when the default panel bottom changes', () => {
+    const bounds = {
+      screen: new DOMRect(0, 0, 300, 200),
+      controlPanel: new DOMRect(0, 200, 300, 110)
+    };
+    vi.mocked(contextHooks.useInitialBoundsContext).mockReturnValue({
+      initialBounds: bounds,
+      setInitialBound: vi.fn(),
+      clearInitialBounds: vi.fn()
+    });
+    const { rerender } = renderWithContext(<VirtualControls />);
+    expect(screen.getByLabelText('L Button')).toHaveStyle({ top: '323px' });
+
+    bounds.controlPanel = new DOMRect(0, 250, 375, 110);
+    rerender(<VirtualControls />);
+    expect(screen.getByLabelText('L Button')).toHaveStyle({ top: '373px' });
+  });
+
   it('renders no virtual controls by default on desktop', () => {
     vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
       matches: query === GbaDarkTheme.isLargerThanPhone,
