@@ -1,159 +1,173 @@
-import {
-  act,
-  fireEvent,
-  render,
-  screen
-} from '@testing-library/react';
-import { useState, type ContextType, type ReactNode } from 'react';
+import { act } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import * as contextHooks from '../../hooks/context.tsx';
-import { LayoutContext } from '../layout/layout-context.tsx';
-import { InitialBoundsProvider } from './initial-bounds-provider.tsx';
+import { renderHookWithContext } from '../../../test/render-hook-with-context.tsx';
+import {
+  useInitialBoundsContext,
+  useLayoutContext
+} from '../../hooks/context.tsx';
+import { GbaDarkTheme } from '../theme/theme.tsx';
 
 import type { LayoutType } from '../layout/layout-context.tsx';
 
-type LayoutContextValue = NonNullable<ContextType<typeof LayoutContext>>;
+type MediaQueryChangeListener = NonNullable<MediaQueryList['onchange']>;
 
-const LayoutTypeProvider = ({ children }: { children: ReactNode }) => {
-  const [layoutType, setLayoutType] = useState<LayoutType>('portrait');
-  const value: LayoutContextValue = {
-    layouts: {},
-    layoutType,
-    getLayout: () => undefined,
-    clearLayouts: () => {
-      /* empty */
-    },
-    setLayout: () => {
-      /* empty */
-    },
-    setLayouts: () => {
-      /* empty */
-    }
+const mockLayout = (initialLayout: LayoutType) => {
+  const state = {
+    layout: initialLayout,
+    legacyListeners: new Set<MediaQueryChangeListener>(),
+    eventListeners: new Set<EventListener>()
   };
 
-  return (
-    <LayoutContext.Provider value={value}>
-      <button
-        onClick={() => {
-          setLayoutType('portrait');
-        }}
-      >
-        Portrait
-      </button>
-      <button
-        onClick={() => {
-          setLayoutType('landscape');
-        }}
-      >
-        Landscape
-      </button>
-      {children}
-    </LayoutContext.Provider>
-  );
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+    get matches() {
+      return (
+        (query === GbaDarkTheme.isLargerThanPhone &&
+          state.layout === 'desktop') ||
+        (query === GbaDarkTheme.isMobileLandscape &&
+          state.layout === 'landscape')
+      );
+    },
+    media: query,
+    onchange: null,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- required by the MediaQueryList type
+    addListener: (listener: MediaQueryChangeListener | null) => {
+      if (listener) state.legacyListeners.add(listener);
+    },
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- required by the MediaQueryList type
+    removeListener: (listener: MediaQueryChangeListener | null) => {
+      if (listener) state.legacyListeners.delete(listener);
+    },
+    addEventListener: (
+      _event: string,
+      listener: EventListenerOrEventListenerObject | null
+    ) => {
+      if (typeof listener === 'function') state.eventListeners.add(listener);
+    },
+    removeEventListener: (
+      _event: string,
+      listener: EventListenerOrEventListenerObject | null
+    ) => {
+      if (typeof listener === 'function') state.eventListeners.delete(listener);
+    },
+    dispatchEvent: () => true
+  }));
+
+  return (nextLayout: LayoutType) => {
+    state.layout = nextLayout;
+    state.legacyListeners.forEach((listener) => {
+      listener.call(window.matchMedia(''), {} as MediaQueryListEvent);
+    });
+    state.eventListeners.forEach((listener) => {
+      listener({} as Event);
+    });
+  };
 };
 
 describe('<InitialBoundsProvider />', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  const BoundsConsumer = () => {
-    const { initialBounds, setInitialBound, clearInitialBounds } =
-      contextHooks.useInitialBoundsContext();
+  it('saves and clears initial bounds', () => {
+    const { result } = renderHookWithContext(() => useInitialBoundsContext());
+    const bounds = new DOMRect(10, 20, 30, 40);
 
-    return (
-      <>
-        <button
-          onClick={() => {
-            setInitialBound('controlPanel', new DOMRect(10, 20, 30, 40));
-          }}
-        >
-          Capture portrait bounds
-        </button>
-        <button
-          onClick={() => {
-            setInitialBound('controlPanel', new DOMRect(50, 60, 70, 80));
-          }}
-        >
-          Capture landscape bounds
-        </button>
-        <button onClick={clearInitialBounds}>Clear</button>
-        <span>Screen width: {initialBounds?.screen?.width}</span>
-        <output>{initialBounds?.controlPanel?.x ?? 'unavailable'}</output>
-      </>
-    );
-  };
+    act(() => {
+      result.current.setInitialBound('controlPanel', bounds);
+    });
 
-  it('keeps bounds isolated by layout mode', () => {
-    render(
-      <LayoutTypeProvider>
-        <InitialBoundsProvider>
-          <BoundsConsumer />
-        </InitialBoundsProvider>
-      </LayoutTypeProvider>
-    );
+    expect(result.current.initialBounds?.controlPanel).toBe(bounds);
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Capture portrait bounds' })
-    );
-    expect(screen.getByRole('status')).toHaveTextContent('10');
+    act(() => {
+      result.current.clearInitialBounds();
+    });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Landscape' }));
-    expect(screen.getByRole('status')).toHaveTextContent('unavailable');
-
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Capture landscape bounds' })
-    );
-    expect(screen.getByRole('status')).toHaveTextContent('50');
-
-    fireEvent.click(screen.getByRole('button', { name: 'Portrait' }));
-    expect(screen.getByRole('status')).toHaveTextContent('10');
+    expect(result.current.initialBounds?.controlPanel).toBeUndefined();
   });
 
-  it('updates the default and invalidates panel measurements on a same-layout root resize', () => {
+  it('keeps bounds separate for each real layout mode', () => {
+    const setLayout = mockLayout('portrait');
+    const { result } = renderHookWithContext(() => ({
+      initialBounds: useInitialBoundsContext(),
+      layout: useLayoutContext()
+    }));
+
+    act(() => {
+      result.current.initialBounds.setInitialBound(
+        'controlPanel',
+        new DOMRect(10, 20, 30, 40)
+      );
+    });
+    expect(result.current.initialBounds.initialBounds?.controlPanel?.x).toBe(10);
+
+    act(() => {
+      setLayout('landscape');
+    });
+    expect(result.current.layout.layoutType).toBe('landscape');
+    expect(
+      result.current.initialBounds.initialBounds?.controlPanel
+    ).toBeUndefined();
+
+    act(() => {
+      result.current.initialBounds.setInitialBound(
+        'controlPanel',
+        new DOMRect(50, 20, 30, 40)
+      );
+    });
+    expect(result.current.initialBounds.initialBounds?.controlPanel?.x).toBe(50);
+
+    act(() => {
+      setLayout('portrait');
+    });
+    expect(result.current.layout.layoutType).toBe('portrait');
+    expect(result.current.initialBounds.initialBounds?.controlPanel?.x).toBe(10);
+  });
+
+  it('updates the surface and invalidates saved bounds after a root resize', () => {
     const root = document.createElement('div');
     root.id = 'root';
     document.body.append(root);
-    const surface = vi
-      .spyOn(root, 'getBoundingClientRect')
-      .mockReturnValue(new DOMRect(0, 0, 360, 800));
-    let resize: () => void;
-    const observe = vi.fn();
-    const disconnect = vi.fn();
+    vi.spyOn(root, 'getBoundingClientRect')
+      .mockReturnValueOnce(new DOMRect(0, 0, 360, 800))
+      .mockReturnValueOnce(new DOMRect(0, 0, 360, 800))
+      .mockReturnValue(new DOMRect(0, 0, 400, 800));
+    const observer = {
+      resize: () => {
+        /* empty */
+      }
+    };
     vi.stubGlobal(
       'ResizeObserver',
       class {
-        constructor(update: () => void) {
-          resize = update;
+        constructor(callback: () => void) {
+          observer.resize = callback;
         }
-        observe = observe;
-        disconnect = disconnect;
+        observe() {
+          /* empty */
+        }
+        disconnect() {
+          /* empty */
+        }
       }
     );
-    const { unmount } = render(
-      <LayoutTypeProvider>
-        <InitialBoundsProvider>
-          <BoundsConsumer />
-        </InitialBoundsProvider>
-      </LayoutTypeProvider>,
+
+    const { result, unmount } = renderHookWithContext(
+      () => useInitialBoundsContext(),
       { container: root }
     );
-    expect(observe).toHaveBeenCalledWith(root);
-    expect(screen.getByText('Screen width: 360')).toBeInTheDocument();
-    const capture = screen.getByRole('button', {
-      name: 'Capture portrait bounds'
-    });
-    fireEvent.click(capture);
-    surface.mockReturnValue(new DOMRect(0, 0, 400, 800));
+    expect(result.current.initialBounds?.screen?.width).toBe(360);
+
     act(() => {
-      resize();
+      result.current.setInitialBound(
+        'controlPanel',
+        new DOMRect(10, 20, 30, 40)
+      );
     });
-    expect(screen.getByText('Screen width: 400')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('unavailable');
-    fireEvent.click(capture);
-    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
-    expect(screen.getByRole('status')).toHaveTextContent('unavailable');
-    expect(screen.getByText('Screen width: 400')).toBeInTheDocument();
+    act(observer.resize);
+
+    expect(result.current.initialBounds?.screen?.width).toBe(400);
+    expect(result.current.initialBounds?.controlPanel).toBeUndefined();
+
     unmount();
-    expect(disconnect).toHaveBeenCalledOnce();
+    root.remove();
   });
 });

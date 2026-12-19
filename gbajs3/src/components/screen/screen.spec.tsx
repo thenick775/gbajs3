@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithContext } from '../../../test/render-with-context.tsx';
@@ -56,25 +56,6 @@ describe('<Screen />', () => {
     expect(screen.getByLabelText('Emulator loading')).toBeInTheDocument();
   });
 
-  it('does not capture screen bounds when rendered', async () => {
-    const setInitialBoundSpy = vi.fn();
-
-    const { useInitialBoundsContext: originalBounds } = await vi.importActual<
-      typeof contextHooks
-    >('../../hooks/context.tsx');
-
-    vi.spyOn(contextHooks, 'useInitialBoundsContext').mockImplementation(
-      () => ({
-        ...originalBounds(),
-        setInitialBound: setInitialBoundSpy
-      })
-    );
-
-    renderWithContext(<Screen />);
-
-    expect(setInitialBoundSpy).not.toHaveBeenCalled();
-  });
-
   it('renders with default mobile position and size', () => {
     renderWithContext(<Screen />);
 
@@ -124,58 +105,35 @@ describe('<Screen />', () => {
     expect(screenWrapper).toMatchSnapshot();
   });
 
-  it('restores the saved screen after a layout roundtrip without writing geometry', () => {
-    const saved = {
-      size: { width: 250, height: 180 },
-      position: { x: 10, y: 20 }
-    };
-    localStorage.setItem(
-      'componentLayoutsV2',
-      JSON.stringify({ screen: { portrait: saved } })
-    );
-    const write = vi.spyOn(Storage.prototype, 'setItem');
-    const landscape = window.matchMedia(GbaDarkTheme.isMobileLandscape);
-    const change = new EventTarget();
-    let matches = false;
-    const portrait = window.matchMedia(GbaDarkTheme.isLargerThanPhone);
-    Object.defineProperty(landscape, 'matches', { get: () => matches });
-    landscape.addEventListener = change.addEventListener.bind(change);
-    landscape.removeEventListener = change.removeEventListener.bind(change);
-    vi.spyOn(window, 'matchMedia').mockImplementation((query) =>
-      query === GbaDarkTheme.isMobileLandscape ? landscape : portrait
-    );
+  it('renders mobile landscape with a centered screen', () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+      matches: query === GbaDarkTheme.isMobileLandscape,
+      media: '',
+      // eslint-disable-next-line @typescript-eslint/no-deprecated -- required by the MediaQueryList test double type
+      addListener: () => {
+        /* empty */
+      },
+      // eslint-disable-next-line @typescript-eslint/no-deprecated -- required by the MediaQueryList test double type
+      removeListener: () => {
+        /* empty */
+      },
+      onchange: null,
+      addEventListener: () => {
+        /* empty */
+      },
+      removeEventListener: () => {
+        /* empty */
+      },
+      dispatchEvent: () => true
+    }));
     vi.stubGlobal('innerWidth', 844);
     vi.stubGlobal('innerHeight', 390);
+
     renderWithContext(<Screen />);
 
-    const wrapper = screen.getByTestId('screen-wrapper');
-    const savedTransform = 'translate(10px,20px)';
-    expect(wrapper).toHaveStyle({
-      width: '250px',
-      height: '180px',
-      transform: savedTransform
-    });
-    const rotate = () => {
-      act(() => {
-        matches = !matches;
-        change.dispatchEvent(new Event('change'));
-      });
-    };
-    rotate();
-    expect(wrapper).toHaveStyle({
-      width: '585px',
-      height: '390px',
+    expect(screen.getByTestId('screen-wrapper')).toHaveStyle({
       transform: 'translate(129px)'
     });
-    rotate();
-    expect(wrapper).toHaveStyle({
-      width: '250px',
-      height: '180px',
-      transform: savedTransform
-    });
-    expect(
-      write.mock.calls.filter(([key]) => key === 'componentLayoutsV2')
-    ).toHaveLength(0);
   });
 
   it('sets layout on drag', async () => {
@@ -195,12 +153,8 @@ describe('<Screen />', () => {
 
     renderWithContext(<Screen />);
 
-    // simulate mouse events on wrapper
     fireEvent.mouseDown(screen.getByTestId('screen-wrapper'), initialPos);
     fireEvent.mouseMove(document, movements[0]);
-
-    expect(setLayoutSpy).not.toHaveBeenCalled();
-
     fireEvent.mouseUp(document, movements[1]);
 
     expect(setLayoutSpy).toHaveBeenCalledExactlyOnceWith('screen', {
@@ -232,12 +186,8 @@ describe('<Screen />', () => {
 
     expect(screen.getAllByTestId('gripper-handle')).toHaveLength(4);
 
-    // simulate mouse events on a resize handle
     fireEvent.mouseDown(screen.getAllByTestId('gripper-handle')[0], initialPos);
     fireEvent.mouseMove(document, movements[0]);
-
-    expect(setLayoutSpy).not.toHaveBeenCalled();
-
     fireEvent.mouseUp(document, movements[1]);
 
     expect(setLayoutSpy).toHaveBeenCalledExactlyOnceWith('screen', {

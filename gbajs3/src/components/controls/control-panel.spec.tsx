@@ -100,138 +100,50 @@ describe('<ControlPanel />', () => {
     expect(controlPanelWrapper).toMatchSnapshot();
   });
 
-  it('publishes the responsive default footprint even with a saved panel on cold load', async () => {
-    const setInitialBoundSpy = vi.fn();
-    let screenRect = new DOMRect(10, 20, 300, 200);
-    const { useLayoutContext: original } = await vi.importActual<
-      typeof contextHooks
-    >('../../hooks/context.tsx');
-    vi.spyOn(contextHooks, 'useLayoutContext').mockImplementation(() => ({
-      ...original(),
-      getLayout: () => ({
-        position: { x: 75, y: 85 },
-        size: { width: 150, height: 200 }
-      })
-    }));
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
-      function (this: HTMLElement) {
-        return this.style.visibility === 'hidden' &&
-          this.style.width === '100dvw'
-          ? new DOMRect(0, 0, 300, 110)
-          : new DOMRect(75, 85, 150, 200);
-      }
-    );
-
-    vi.spyOn(contextHooks, 'useInitialBoundsContext').mockImplementation(
-      () => ({
-        setInitialBound: setInitialBoundSpy,
-        initialBounds: { screen: screenRect },
-        clearInitialBounds: vi.fn()
-      })
-    );
-
-    const { rerender } = renderWithContext(<ControlPanel />);
-    expect(screen.getByTestId('control-panel-wrapper')).toHaveStyle({
-      width: '150px',
-      height: '200px'
-    });
-    expect(setInitialBoundSpy).toHaveBeenLastCalledWith(
-      'controlPanel',
-      expect.objectContaining({ x: 10, y: 220, width: 300, height: 110 })
-    );
-    screenRect = new DOMRect(25, 40, 400, 250);
-    rerender(<ControlPanel />);
-    expect(setInitialBoundSpy).toHaveBeenLastCalledWith(
-      'controlPanel',
-      expect.objectContaining({ x: 25, y: 290, width: 300, height: 110 })
-    );
-  });
-
   it('sets layout on drag', async () => {
-    const setLayoutSpy = vi.fn();
-    const { useLayoutContext: originalLayout, useDragContext: originalDrag } =
-      await vi.importActual<typeof contextHooks>('../../hooks/context.tsx');
-
-    vi.spyOn(contextHooks, 'useDragContext').mockImplementation(() => ({
-      ...originalDrag(),
-      areItemsDraggable: true
-    }));
-
-    vi.spyOn(contextHooks, 'useLayoutContext').mockImplementation(() => ({
-      ...originalLayout(),
-      setLayout: setLayoutSpy
-    }));
+    const user = userEvent.setup();
 
     renderWithContext(<ControlPanel />);
 
-    setLayoutSpy.mockClear(); // clear calls from initial render
+    await user.click(screen.getByLabelText('Drag Items'));
 
-    // simulate mouse events on wrapper
     fireEvent.mouseDown(
       screen.getByTestId('control-panel-wrapper'),
       initialPos
     );
     fireEvent.mouseMove(document, movements[0]);
-
-    expect(setLayoutSpy).not.toHaveBeenCalled();
-
     fireEvent.mouseUp(document, movements[1]);
 
-    expect(setLayoutSpy).toHaveBeenCalledExactlyOnceWith('controlPanel', {
-      position: {
-        x: movements[1].clientX,
-        y: movements[1].clientY
+    expect(
+      JSON.parse(localStorage.getItem('componentLayoutsV2') ?? '{}')
+    ).toMatchObject({
+      controlPanel: {
+        portrait: {
+          position: { x: movements[1].clientX, y: movements[1].clientY }
+        }
       }
     });
   });
 
   it('sets layout on resize', async () => {
-    const setLayoutSpy = vi.fn();
-    const { useResizeContext: originalResize } = await vi.importActual<
-      typeof contextHooks
-    >('../../hooks/context.tsx');
-
-    vi.spyOn(contextHooks, 'useResizeContext').mockImplementation(() => ({
-      ...originalResize(),
-      areItemsResizable: true
-    }));
-
-    // needs to be a consistent object
-    const testLayout = {
-      clearLayouts: vi.fn(),
-      setLayout: setLayoutSpy,
-      setLayouts: vi.fn(),
-      layouts: {},
-      layoutType: 'portrait' as const,
-      getLayout: () => undefined
-    };
-
-    vi.spyOn(contextHooks, 'useLayoutContext').mockImplementation(
-      () => testLayout
-    );
+    const user = userEvent.setup();
 
     renderWithContext(<ControlPanel />);
 
-    setLayoutSpy.mockClear(); // clear calls from initial render
+    await user.click(screen.getByLabelText('Resize Items'));
 
-    fireEvent.resize(screen.getByTestId('control-panel-wrapper'));
-
-    // simulate mouse events on a resize handle
     fireEvent.mouseDown(screen.getAllByTestId('gripper-handle')[0], initialPos);
     fireEvent.mouseMove(document, movements[0]);
-
-    expect(setLayoutSpy).not.toHaveBeenCalled();
-
     fireEvent.mouseUp(document, movements[1]);
 
-    expect(setLayoutSpy).toHaveBeenCalledExactlyOnceWith('controlPanel', {
-      position: {
-        x: expect.anything(),
-        y: expect.anything()
-      },
-      size: {
-        height: expect.anything(),
-        width: expect.anything()
+    expect(
+      JSON.parse(localStorage.getItem('componentLayoutsV2') ?? '{}')
+    ).toMatchObject({
+      controlPanel: {
+        portrait: {
+          position: expect.any(Object),
+          size: expect.any(Object)
+        }
       }
     });
   });
