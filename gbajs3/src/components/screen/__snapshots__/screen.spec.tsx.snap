@@ -76,7 +76,7 @@ exports[`<Screen /> > renders with default desktop position and size 1`] = `
 <div
   class="emotion-0 emotion-1 react-draggable"
   data-testid="screen-wrapper"
-  style="position: absolute; user-select: auto; display: inline-block; top: 0px; left: 0px; cursor: auto; transform: translate(520px, 30px); max-size: 9007200000000000px; box-sizing: border-box; flex-shrink: 0;"
+  style="position: absolute; display: inline-block; user-select: auto; top: 0px; left: 0px; cursor: auto; transform: translate(260px, 15px); max-size: 9007200000000000px; box-sizing: border-box; flex-shrink: 0;"
 >
   <canvas
     class="emotion-2 emotion-3"
@@ -180,7 +180,7 @@ exports[`<Screen /> > renders with default mobile position and size 1`] = `
 <div
   class="emotion-0 emotion-1 react-draggable"
   data-testid="screen-wrapper"
-  style="position: absolute; user-select: auto; display: inline-block; top: 0px; left: 0px; cursor: auto; transform: translate(0px); max-size: 9007200000000000px; box-sizing: border-box; flex-shrink: 0;"
+  style="position: absolute; display: inline-block; user-select: auto; top: 0px; left: 0px; cursor: auto; transform: translate(0px); max-size: 9007200000000000px; box-sizing: border-box; flex-shrink: 0;"
 >
   <canvas
     class="emotion-2 emotion-3"
