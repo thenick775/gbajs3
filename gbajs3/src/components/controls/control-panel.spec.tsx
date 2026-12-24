@@ -95,9 +95,7 @@ describe('<ControlPanel />', () => {
     expect(controlPanelWrapper).toHaveStyle({
       width: 'auto',
       height: 'auto',
-      // See: https://github.com/bokuweb/react-rnd/issues/846, in jsdom react-rnd is rendering with
-      // 2x transform values after the first render in test only, actual browser render is correct
-      transform: `translate(0px,${5 * 2}px)`
+      transform: 'translate(0px,5px)'
     });
     expect(controlPanelWrapper).toMatchSnapshot();
   });

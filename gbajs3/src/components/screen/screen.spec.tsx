@@ -126,9 +126,7 @@ describe('<Screen />', () => {
 
     expect(screenWrapper).toHaveStyle({
       height: '652.8px',
-      // See: https://github.com/bokuweb/react-rnd/issues/846, in jsdom react-rnd is rendering with
-      // 2x transform values after the first render in test only, actual browser render is correct
-      transform: `translate(${(NavigationMenuWidth + 10) * 2}px,${15 * 2}px)`
+      transform: `translate(${NavigationMenuWidth + 10}px,15px)`
     });
 
     expect(screenWrapper).toMatchSnapshot();
@@ -167,8 +165,7 @@ describe('<Screen />', () => {
     renderWithContext(<Screen />);
 
     expect(screen.getByTestId('screen-wrapper')).toHaveStyle({
-      // See the desktop-position test: jsdom renders react-rnd transforms at 2x.
-      transform: 'translate(258px,0px)'
+      transform: 'translate(129px,0px)'
     });
   });
 

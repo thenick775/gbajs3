@@ -756,7 +756,7 @@ exports[`<ControlPanel /> > renders with default desktop position and size 1`] =
   class="react-draggable"
   data-testid="control-panel-wrapper"
   id="_r_5_"
-  style="position: absolute; user-select: auto; width: auto; height: auto; display: inline-block; top: 0px; left: 0px; cursor: auto; transform: translate(0px, 10px); max-size: 9007200000000000px; box-sizing: border-box; flex-shrink: 0;"
+  style="position: absolute; display: inline-block; user-select: auto; width: auto; height: auto; top: 0px; left: 0px; cursor: auto; transform: translate(0px, 5px); max-size: 9007200000000000px; box-sizing: border-box; flex-shrink: 0;"
 >
   <ul
     class="emotion-0 emotion-1"
@@ -1902,7 +1902,7 @@ exports[`<ControlPanel /> > renders with default mobile position and size 1`] = 
   class="react-draggable"
   data-testid="control-panel-wrapper"
   id="_r_3_"
-  style="position: absolute; user-select: auto; width: 100dvw; height: auto; display: inline-block; top: 0px; left: 0px; cursor: auto; transform: translate(0px); max-size: 9007200000000000px; box-sizing: border-box; flex-shrink: 0;"
+  style="position: absolute; display: inline-block; user-select: auto; width: 100dvw; height: auto; top: 0px; left: 0px; cursor: auto; transform: translate(0px); max-size: 9007200000000000px; box-sizing: border-box; flex-shrink: 0;"
 >
   <ul
     class="emotion-0 emotion-1"
