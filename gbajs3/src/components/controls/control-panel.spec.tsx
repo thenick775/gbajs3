@@ -100,139 +100,50 @@ describe('<ControlPanel />', () => {
     expect(controlPanelWrapper).toMatchSnapshot();
   });
 
-  it('sets initial bounds when rendered', () => {
-    const setInitialBoundSpy: (key: string, bounds?: DOMRect) => void = vi.fn();
-
-    vi.spyOn(contextHooks, 'useInitialBoundsContext').mockImplementation(
-      () => ({
-        setInitialBound: setInitialBoundSpy,
-        initialBounds: { screen: {} as DOMRect },
-        clearInitialBounds: vi.fn()
-      })
-    );
-
-    renderWithContext(<ControlPanel />);
-
-    expect(setInitialBoundSpy).toHaveBeenCalledExactlyOnceWith('controlPanel', {
-      bottom: 0,
-      height: 0,
-      left: 0,
-      right: 0,
-      top: 0,
-      width: 0,
-      x: 0,
-      y: 0
-    });
-  });
-
   it('sets layout on drag', async () => {
-    const setLayoutSpy = vi.fn();
-    const { useLayoutContext: originalLayout, useDragContext: originalDrag } =
-      await vi.importActual<typeof contextHooks>('../../hooks/context.tsx');
-
-    vi.spyOn(contextHooks, 'useDragContext').mockImplementation(() => ({
-      ...originalDrag(),
-      areItemsDraggable: true
-    }));
-
-    vi.spyOn(contextHooks, 'useLayoutContext').mockImplementation(() => ({
-      ...originalLayout(),
-      setLayout: setLayoutSpy
-    }));
+    const user = userEvent.setup();
 
     renderWithContext(<ControlPanel />);
 
-    setLayoutSpy.mockClear(); // clear calls from initial render
+    await user.click(screen.getByLabelText('Drag Items'));
 
-    // simulate mouse events on wrapper
     fireEvent.mouseDown(
       screen.getByTestId('control-panel-wrapper'),
       initialPos
     );
     fireEvent.mouseMove(document, movements[0]);
-
-    expect(setLayoutSpy).toHaveBeenCalledExactlyOnceWith('controlPanel', {
-      originalBounds: {
-        bottom: 0,
-        height: 0,
-        left: 0,
-        right: 0,
-        top: 0,
-        width: 0,
-        x: 0,
-        y: 0
-      }
-    });
-
     fireEvent.mouseUp(document, movements[1]);
 
-    expect(setLayoutSpy).toHaveBeenCalledTimes(2);
-    expect(setLayoutSpy).toHaveBeenCalledWith('controlPanel', {
-      position: {
-        x: movements[1].clientX,
-        y: movements[1].clientY
+    expect(
+      JSON.parse(localStorage.getItem('componentLayoutsV2') ?? '{}')
+    ).toMatchObject({
+      controlPanel: {
+        portrait: {
+          position: { x: movements[1].clientX, y: movements[1].clientY }
+        }
       }
     });
   });
 
   it('sets layout on resize', async () => {
-    const setLayoutSpy = vi.fn();
-    const { useResizeContext: originalResize } = await vi.importActual<
-      typeof contextHooks
-    >('../../hooks/context.tsx');
-
-    vi.spyOn(contextHooks, 'useResizeContext').mockImplementation(() => ({
-      ...originalResize(),
-      areItemsResizable: true
-    }));
-
-    // needs to be a consistent object
-    const testLayout = {
-      clearLayouts: vi.fn(),
-      setLayout: setLayoutSpy,
-      setLayouts: vi.fn(),
-      layouts: {},
-      getLayout: () => undefined
-    };
-
-    vi.spyOn(contextHooks, 'useLayoutContext').mockImplementation(
-      () => testLayout
-    );
+    const user = userEvent.setup();
 
     renderWithContext(<ControlPanel />);
 
-    setLayoutSpy.mockClear(); // clear calls from initial render
+    await user.click(screen.getByLabelText('Resize Items'));
 
-    fireEvent.resize(screen.getByTestId('control-panel-wrapper'));
-
-    // simulate mouse events on a resize handle
     fireEvent.mouseDown(screen.getAllByTestId('gripper-handle')[0], initialPos);
     fireEvent.mouseMove(document, movements[0]);
-
-    expect(setLayoutSpy).toHaveBeenCalledExactlyOnceWith('controlPanel', {
-      originalBounds: {
-        bottom: 0,
-        height: 0,
-        left: 0,
-        right: 0,
-        top: 0,
-        width: 0,
-        x: 0,
-        y: 0
-      }
-    });
-
     fireEvent.mouseUp(document, movements[1]);
 
-    expect(setLayoutSpy).toHaveBeenCalledTimes(2);
-    expect(setLayoutSpy).toHaveBeenCalledWith('controlPanel', {
-      position: {
-        x: expect.anything(),
-        y: expect.anything()
-      },
-      size: {
-        height: expect.anything(),
-        width: expect.anything()
+    expect(
+      JSON.parse(localStorage.getItem('componentLayoutsV2') ?? '{}')
+    ).toMatchObject({
+      controlPanel: {
+        portrait: {
+          position: expect.any(Object),
+          size: expect.any(Object)
+        }
       }
     });
   });

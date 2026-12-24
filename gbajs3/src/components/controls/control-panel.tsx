@@ -1,7 +1,7 @@
 import { useMediaQuery } from '@mui/material';
 import { useTheme, styled } from '@mui/material/styles';
 import { useLocalStorage } from '@uidotdev/usehooks';
-import { useId, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { IconContext } from 'react-icons';
 import {
   AiOutlineBackward,
@@ -38,6 +38,10 @@ import { useUnloadEmulator } from '../../hooks/emulator/use-unload-emulator.tsx'
 import { GripperHandle } from '../shared/gripper-handle.tsx';
 import { PanelButton, SliderButton } from './control-panel/buttons.tsx';
 import { PanelSlider } from './control-panel/panel-slider.tsx';
+import {
+  PanelControlButton,
+  PanelControlSlider
+} from './control-panel/styled.tsx';
 
 import type { EmulatorSettings } from '../modals/emulator-settings.tsx';
 
@@ -97,6 +101,96 @@ const FAST_FORWARD_SLOWDOWN_VALUES = [
   { value: 5, label: '5x' }
 ] as const;
 
+// Use the same grid/flex items as the live panel, but no buttons, IDs or slider effects.
+const DefaultPanelFootprint = ({
+  x,
+  y,
+  width,
+  landscape,
+  largerThanPhone
+}: {
+  x: number;
+  y: number;
+  width: number | string;
+  landscape: boolean;
+  largerThanPhone: boolean;
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const { setInitialBound } = useInitialBoundsContext();
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const measure = () => {
+      const rect = node.getBoundingClientRect();
+      setInitialBound(
+        'controlPanel',
+        new DOMRect(x, y, rect.width, rect.height)
+      );
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measure);
+      return () => {
+        window.removeEventListener('resize', measure);
+      };
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+    };
+  }, [x, y, width, landscape, largerThanPhone, setInitialBound]);
+
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        width,
+        visibility: 'hidden',
+        pointerEvents: 'none'
+      }}
+    >
+      <Panel
+        $controlled={false}
+        $areItemsDraggable={false}
+        $isLargerThanPhone={largerThanPhone}
+      >
+        {[
+          'play',
+          'quit',
+          'drag',
+          'resize',
+          'rewind',
+          'volume',
+          'fastForward'
+        ].map((area) =>
+          !landscape && (area === 'volume' || area === 'fastForward') ? (
+            <PanelControlSlider key={area} $controlled={false} $gridArea={area}>
+              {/* Two icon buttons and the 85px slider with 8px margins. */}
+              <span style={{ width: 'calc(2 * max(40px, 2em) + 101px)' }} />
+            </PanelControlSlider>
+          ) : (
+            <PanelControlButton
+              as="span"
+              key={area}
+              $controlled={false}
+              $gridArea={
+                area === 'volume' || area === 'fastForward' ? undefined : area
+              }
+            >
+              <span style={{ width: '2em', height: '2em' }} />
+            </PanelControlButton>
+          )
+        )}
+      </Panel>
+    </div>
+  );
+};
+
 const FAST_FORWARD_SLOWDOWN_BY_VALUE = new Map<number, number>(
   FAST_FORWARD_SLOWDOWN_VALUES.map((r, i) => [r.value, i])
 );
@@ -107,7 +201,7 @@ export const ControlPanel = () => {
   const { areItemsDraggable, setAreItemsDraggable } = useDragContext();
   const { areItemsResizable, setAreItemsResizable } = useResizeContext();
   const { setLayout, getLayout } = useLayoutContext();
-  const { initialBounds, setInitialBound } = useInitialBoundsContext();
+  const { initialBounds } = useInitialBoundsContext();
   const theme = useTheme();
   const isLargerThanPhone = useMediaQuery(theme.isLargerThanPhone);
   const isMobileLandscape = useMediaQuery(theme.isMobileLandscape);
@@ -134,7 +228,6 @@ export const ControlPanel = () => {
         }
       | undefined
     >('emulatorVolumeBeforeAutoMuteLocalStorageKey');
-  const rndRef = useRef<Rnd | null>(null);
 
   const muteAndPreserveVolume = (type: emulatorVolumeBeforeAutoMuteSources) => {
     if (currentEmulatorVolume > 0) {
@@ -163,20 +256,9 @@ export const ControlPanel = () => {
   // take auto save state when page is hidden (best effort)
   useUnloadEmulator();
 
-  const refSetLayout = (node: Rnd | null) => {
-    if (!initialBounds?.controlPanel && node)
-      setInitialBound(
-        'controlPanel',
-        node.resizableElement.current?.getBoundingClientRect()
-      );
-
-    rndRef.current = node;
-  };
-
-  const screenLayout = getLayout('screen');
   const controlPanelLayout = getLayout('controlPanel');
 
-  const canvasBounds = screenLayout?.originalBounds ?? initialBounds?.screen;
+  const canvasBounds = initialBounds?.screen;
 
   if (!canvasBounds) return null;
 
@@ -243,7 +325,7 @@ export const ControlPanel = () => {
     onClick: emulator?.enableKeyboardInput
   };
 
-  return (
+  const controls = (
     <Rnd
       data-testid="control-panel-wrapper"
       id={controlPanelId}
@@ -257,27 +339,14 @@ export const ControlPanel = () => {
         bottomRight: { marginBottom: '15px', marginRight: '15px' },
         bottomLeft: { marginBottom: '15px', marginLeft: '15px' }
       }}
-      ref={refSetLayout}
       cancel=".noDrag"
       position={position}
       size={size}
-      onDragStart={() => {
-        if (!controlPanelLayout?.originalBounds)
-          setLayout('controlPanel', {
-            originalBounds:
-              rndRef.current?.resizableElement.current?.getBoundingClientRect()
-          });
-      }}
       onDragStop={(_, data) => {
         setLayout('controlPanel', { position: { x: data.x, y: data.y } });
       }}
       onResizeStart={() => {
         setIsResizing(true);
-        if (!controlPanelLayout?.originalBounds)
-          setLayout('controlPanel', {
-            originalBounds:
-              rndRef.current?.resizableElement.current?.getBoundingClientRect()
-          });
       }}
       onResizeStop={(_1, _2, ref, _3, position) => {
         setLayout('controlPanel', {
@@ -461,5 +530,17 @@ export const ControlPanel = () => {
         </IconContext.Provider>
       </Panel>
     </Rnd>
+  );
+
+  return (
+    <>
+      <DefaultPanelFootprint
+        {...defaultPosition}
+        width={defaultSize.width}
+        landscape={isMobileLandscape}
+        largerThanPhone={isLargerThanPhone}
+      />
+      {controls}
+    </>
   );
 };

@@ -16,8 +16,7 @@ import {
   useAuthContext,
   useModalContext,
   useRunningContext,
-  useInitialBoundsContext,
-  useLayoutContext
+  useInitialBoundsContext
 } from '../../hooks/context.tsx';
 import { useAddCallbacks } from '../../hooks/emulator/use-add-callbacks.tsx';
 import {
@@ -78,7 +77,6 @@ export const VirtualControls = () => {
   const { isRunning } = useRunningContext();
   const { isAuthenticated } = useAuthContext();
   const { openModal } = useModalContext();
-  const { getLayout } = useLayoutContext();
   const { initialBounds } = useInitialBoundsContext();
   const virtualControlToastId = useId();
   const { quickReload } = useQuickReload();
@@ -94,12 +92,8 @@ export const VirtualControls = () => {
     AreVirtualControlsEnabledProps | undefined
   >(virtualControlsLocalStorageKey);
 
-  const screenLayout = getLayout('screen');
-  const controlPanelLayout = getLayout('controlPanel');
-
-  const controlPanelBounds =
-    controlPanelLayout?.originalBounds ?? initialBounds?.controlPanel;
-  const canvasBounds = screenLayout?.originalBounds ?? initialBounds?.screen;
+  const controlPanelBounds = initialBounds?.controlPanel;
+  const canvasBounds = initialBounds?.screen;
   if (!controlPanelBounds || !canvasBounds) return null;
 
   const shouldShowVirtualControl = (virtualControlEnabled?: boolean) => {
